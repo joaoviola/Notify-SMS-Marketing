@@ -11,7 +11,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent } from "@/components/ui/card";
-import { Loader2, CheckCircle2, CalendarX, SearchX, AlertCircle } from "lucide-react";
+import {
+  Loader2, CheckCircle2, CalendarX, SearchX, AlertCircle, Clock, Construction,
+} from "lucide-react";
 import { getPublicFunnel, submitFunnelForm, type FormField } from "@/services/funnelApi";
 
 export default function PublicFunnelForm() {
@@ -105,20 +107,53 @@ export default function PublicFunnelForm() {
   }
 
   if (funnel.closed) {
+    // Cada motivo tem a sua mensagem: "não publicado" é bem diferente de
+    // "encerrado", e o dono precisa saber qual é o caso ao testar o link.
+    const closedStates: Record<string, { icon: typeof CalendarX; title: string; text: string }> = {
+      draft: {
+        icon: Construction,
+        title: 'Formulário ainda não publicado',
+        text: 'Este funil está em rascunho. Quem o criou precisa abrir Automações e clicar em "Ativar" para começar a receber inscrições.',
+      },
+      paused: {
+        icon: Clock,
+        title: 'Inscrições pausadas',
+        text: 'Este formulário está temporariamente pausado. Tente novamente mais tarde.',
+      },
+      archived: {
+        icon: CalendarX,
+        title: 'Formulário arquivado',
+        text: 'Esta campanha foi encerrada e não aceita mais inscrições.',
+      },
+      not_started: {
+        icon: Clock,
+        title: 'As inscrições ainda não começaram',
+        text: funnel.starts_at
+          ? `Abrem em ${new Date(funnel.starts_at).toLocaleString('pt-BR')}.`
+          : 'Volte em breve.',
+      },
+      ended: {
+        icon: CalendarX,
+        title: 'Inscrições encerradas',
+        text: 'O prazo desta campanha terminou.',
+      },
+    };
+
+    const info = closedStates[funnel.state] ?? closedStates.ended;
+    const Icon = info.icon;
+
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
         <Card className="w-full max-w-md border-0 shadow-lg">
           <CardContent className="pt-10 pb-10 text-center space-y-3">
-            <CalendarX className="h-12 w-12 mx-auto" style={{ color: accent }} />
+            <Icon className="h-12 w-12 mx-auto" style={{ color: accent }} />
             {funnel.form_brand && (
               <p className="text-sm font-medium" style={{ color: accent }}>
                 {funnel.form_brand}
               </p>
             )}
-            <h1 className="text-xl font-bold text-slate-900">Inscrições encerradas</h1>
-            <p className="text-sm text-slate-600">
-              Este formulário não está aceitando novas inscrições no momento.
-            </p>
+            <h1 className="text-xl font-bold text-slate-900">{info.title}</h1>
+            <p className="text-sm text-slate-600">{info.text}</p>
           </CardContent>
         </Card>
       </div>
@@ -165,7 +200,7 @@ export default function PublicFunnelForm() {
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {funnel.form_fields.map(renderField)}
+              {(funnel.form_fields ?? []).map(renderField)}
 
               {error && (
                 <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200">

@@ -212,15 +212,27 @@ export const processFunnels = async (): Promise<{
 // Formulário público
 // ---------------------------------------------------------------------------
 
+export type PublicFunnelState =
+  | 'open'
+  /** existe mas ainda nao foi ativado pelo dono */
+  | 'draft'
+  | 'paused'
+  | 'archived'
+  /** ativo, mas a data de inicio ainda nao chegou */
+  | 'not_started'
+  | 'ended';
+
 export interface PublicFunnel {
   slug: string;
+  state: PublicFunnelState;
   closed: boolean;
   form_title: string;
   form_brand: string | null;
-  form_description: string | null;
-  form_success_message: string | null;
+  form_description?: string | null;
+  form_success_message?: string | null;
   form_primary_color: string | null;
-  form_fields: FormField[];
+  form_fields?: FormField[];
+  starts_at?: string | null;
 }
 
 export const getPublicFunnel = async (slug: string): Promise<PublicFunnel | null> => {
