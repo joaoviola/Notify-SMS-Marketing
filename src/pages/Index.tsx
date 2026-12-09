@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { AppSidebar } from "@/components/AppSidebar";
 import { SidebarProvider, SidebarInset, SidebarTrigger } from "@/components/ui/sidebar";
 import { Separator } from "@/components/ui/separator";
@@ -25,6 +25,17 @@ import { useAuth } from "@/hooks/useAuth";
 const Index = () => {
   const { user, profile, isLoading, signOut } = useAuth();
   const [activeSection, setActiveSection] = useState("dashboard");
+
+  // Telas internas pedem navegação por evento (ex.: o funil mandando o usuário
+  // para Enviar SMS). Evita passar callbacks por toda a árvore.
+  useEffect(() => {
+    const handler = (event: Event) => {
+      const section = (event as CustomEvent<string>).detail;
+      if (typeof section === 'string') setActiveSection(section);
+    };
+    window.addEventListener('notify:navigate', handler);
+    return () => window.removeEventListener('notify:navigate', handler);
+  }, []);
 
   if (isLoading) {
     return (

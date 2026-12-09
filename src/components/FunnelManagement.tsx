@@ -39,6 +39,7 @@ import {
 import { getApprovedSenders } from "@/services/smsApi";
 import { FunnelCanvas } from "./funnel/FunnelCanvas";
 import { FunnelFormBuilder } from "./funnel/FunnelFormBuilder";
+import { FunnelContacts } from "./funnel/FunnelContacts";
 
 const STATUS_META: Record<FunnelStatus, { label: string; className: string }> = {
   draft: { label: "Rascunho", className: "bg-gray-200 text-gray-800" },
@@ -443,9 +444,10 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
       </div>
 
       <Tabs defaultValue="canvas">
-        <TabsList className="grid w-full grid-cols-4 max-w-2xl">
+        <TabsList className="grid w-full grid-cols-5 max-w-3xl">
           <TabsTrigger value="canvas">Automação</TabsTrigger>
           <TabsTrigger value="form">Formulário</TabsTrigger>
+          <TabsTrigger value="contacts">Contatos</TabsTrigger>
           <TabsTrigger value="rules">Regras</TabsTrigger>
           <TabsTrigger value="activity">Atividade</TabsTrigger>
         </TabsList>
@@ -465,6 +467,10 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
             saving={saveMutation.isPending}
             onSave={(updates) => saveMutation.mutate(updates)}
           />
+        </TabsContent>
+
+        <TabsContent value="contacts" className="mt-6">
+          <FunnelContacts funnel={funnel} />
         </TabsContent>
 
         <TabsContent value="rules" className="mt-6">

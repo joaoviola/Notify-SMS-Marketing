@@ -38,3 +38,4 @@ dist-ssr/
 
 # Lockfile de outro gestor (o projeto usa npm)
 bun.lockb
+supabase/functions/.env

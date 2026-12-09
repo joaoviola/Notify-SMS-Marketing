@@ -99,3 +99,48 @@
     @apply bg-background text-foreground;
   }
 }
+
+
+/* ---------------------------------------------------------------------------
+   Canvas do funil (React Flow)
+
+   O CSS do React Flow v13 usa light-dark() e declara color-scheme: light dark
+   no proprio .react-flow. Num sistema em modo escuro isso pinta o quadro de
+   preto, destoando do resto da plataforma, que e sempre claro.
+   Fixamos o esquema e as variaveis de tema para o visual nao depender do SO.
+--------------------------------------------------------------------------- */
+.funnel-canvas .react-flow,
+.funnel-canvas .react-flow * {
+  color-scheme: light;
+}
+
+.funnel-canvas .react-flow {
+  --xy-background-color: #f8fafc;
+  --xy-background-pattern-dots-color: #cbd5e1;
+  --xy-edge-stroke: #94a3b8;
+  --xy-edge-stroke-selected: #2563eb;
+  --xy-connectionline-stroke: #2563eb;
+  --xy-node-background-color: #ffffff;
+  --xy-node-color: #0f172a;
+  --xy-node-border: 1px solid #e2e8f0;
+  --xy-controls-button-background-color: #ffffff;
+  --xy-controls-button-background-color-hover: #f1f5f9;
+  --xy-controls-button-color: #334155;
+  --xy-controls-button-border-color: #e2e8f0;
+  --xy-minimap-background-color: #ffffff;
+  --xy-minimap-mask-background-color: rgba(241, 245, 249, 0.7);
+  --xy-minimap-node-background-color: #cbd5e1;
+}
+
+.funnel-canvas .react-flow__background {
+  background-color: #f8fafc;
+}
+
+/* Area clicavel maior na ligacao: remover uma aresta exige mira */
+.funnel-canvas .react-flow__edge {
+  cursor: pointer;
+}
+.funnel-canvas .react-flow__edge:hover .react-flow__edge-path {
+  stroke: #ef4444;
+  stroke-width: 3;
+}

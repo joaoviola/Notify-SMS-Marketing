@@ -272,3 +272,80 @@ export const getFunnelFormUrl = (slug: string): string =>
 /** URL da Edge Function, útil para integrações diretas. */
 export const getFunnelSubmitEndpoint = (): string =>
   `${SUPABASE_URL}/functions/v1/funnel-submit`;
+
+// ---------------------------------------------------------------------------
+// Contatos captados pelo funil
+// ---------------------------------------------------------------------------
+
+export interface FunnelContact {
+  id: string;
+  name: string;
+  phone: string;
+  email: string | null;
+  created_at: string;
+  /** Respostas do formulario, como foram enviadas. */
+  data: Record<string, unknown> | null;
+}
+
+/**
+ * Contatos que entraram pelo grupo do funil.
+ * Le pelo grupo e nao pelas submissoes, para refletir quem esta no grupo agora
+ * (incluindo quem foi removido a mao).
+ */
+export const listFunnelContacts = async (
+  groupId: string | null,
+): Promise<FunnelContact[]> => {
+  if (!groupId) return [];
+
+  const { data, error } = await supabase
+    .from('contact_group_members')
+    .select('contacts(id, name, phone, email, created_at, webhook_data)')
+    .eq('group_id', groupId);
+
+  if (error) {
+    console.error('Erro ao listar contatos do funil:', error);
+    return [];
+  }
+
+  return (data ?? [])
+    .map((row: Record<string, any>) => row.contacts)
+    .filter(Boolean)
+    .map((c: Record<string, any>) => ({
+      id: c.id,
+      name: c.name,
+      phone: c.phone,
+      email: c.email ?? null,
+      created_at: c.created_at,
+      data: c.webhook_data ?? null,
+    }))
+    .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+};
+
+/** Gera o CSV dos contatos, com uma coluna por campo do formulario. */
+/** CRLF porque e o que o Excel espera num CSV. */
+export const buildContactsCsv = (
+  contacts: FunnelContact[],
+  fields: FormField[],
+): string => {
+  const extraKeys = fields
+    .map((f) => f.key)
+    .filter((k) => !['nome', 'name', 'telefone', 'phone', 'email'].includes(k));
+
+  const header = ['Nome', 'Telefone', 'Email', 'Cadastro', ...extraKeys];
+
+  // Escapa aspas e envolve tudo: campos com virgula quebrariam o CSV
+  const escape = (value: unknown) => {
+    const text = value === null || value === undefined ? '' : String(value);
+    return `"${text.replace(/"/g, '""')}"`;
+  };
+
+  const rows = contacts.map((c) => [
+    c.name,
+    c.phone,
+    c.email ?? '',
+    new Date(c.created_at).toLocaleString('pt-BR'),
+    ...extraKeys.map((k) => c.data?.[k] ?? ''),
+  ].map(escape).join(','));
+
+  return [header.map(escape).join(','), ...rows].join(String.fromCharCode(13, 10));
+};
