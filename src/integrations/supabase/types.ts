@@ -1,0 +1,866 @@
+
+export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[]
+
+export type Database = {
+  
+  "graphql_public": {
+          Tables: {
+            [_ in never]: never
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "graphql":
+{ Args: { "extensions"?: Json,"operationName"?: string,"query"?: string,"variables"?: Json }; Returns: Json
+                           }
+          }
+          Enums: {
+            [_ in never]: never
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        },"public": {
+          Tables: {
+            "blocked_keywords": {
+                  Row: {
+                    "category": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"keyword": string,"match_type": string,"notes": string | null,"severity": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "category"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"keyword": string,"match_type"?: string,"notes"?: string | null,"severity"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "category"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"is_active"?: boolean,"keyword"?: string,"match_type"?: string,"notes"?: string | null,"severity"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"blocked_message_logs": {
+                  Row: {
+                    "created_at": string,"id": string,"matched_keywords": (string)[],"message_text": string,"origin": string,"recipients_count": number,"sender_name": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"matched_keywords"?: (string)[],"message_text": string,"origin"?: string,"recipients_count"?: number,"sender_name"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"matched_keywords"?: (string)[],"message_text"?: string,"origin"?: string,"recipients_count"?: number,"sender_name"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"contact_group_members": {
+                  Row: {
+                    "contact_id": string,"created_at": string,"group_id": string,"id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id": string,"created_at"?: string,"group_id": string,"id"?: string
+                  }
+                  Update: {
+                    "contact_id"?: string,"created_at"?: string,"group_id"?: string,"id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "contact_group_members_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "contact_group_members_group_id_fkey"
+      columns: ["group_id"]
+isOneToOne: false
+      referencedRelation: "contact_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"contact_groups": {
+                  Row: {
+                    "created_at": string,"description": string | null,"id": string,"name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"contacts": {
+                  Row: {
+                    "created_at": string,"email": string | null,"id": string,"name": string,"phone": string,"updated_at": string,"user_id": string,"webhook_data": Json | null,"webhook_event_type": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"name": string,"phone": string,"updated_at"?: string,"user_id": string,"webhook_data"?: Json | null,"webhook_event_type"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"id"?: string,"name"?: string,"phone"?: string,"updated_at"?: string,"user_id"?: string,"webhook_data"?: Json | null,"webhook_event_type"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"credit_logs": {
+                  Row: {
+                    "balance": number,"change_amount": number | null,"change_reason": string | null,"created_at": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "balance": number,"change_amount"?: number | null,"change_reason"?: string | null,"created_at"?: string,"id"?: string,"user_id": string
+                  }
+                  Update: {
+                    "balance"?: number,"change_amount"?: number | null,"change_reason"?: string | null,"created_at"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"data_deletion_requests": {
+                  Row: {
+                    "completed_at": string | null,"deletion_report": Json | null,"id": string,"reason": string | null,"requested_at": string,"review_notes": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "completed_at"?: string | null,"deletion_report"?: Json | null,"id"?: string,"reason"?: string | null,"requested_at"?: string,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "completed_at"?: string | null,"deletion_report"?: Json | null,"id"?: string,"reason"?: string | null,"requested_at"?: string,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"funnel_run_steps": {
+                  Row: {
+                    "created_at": string,"detail": string | null,"funnel_id": string,"id": string,"node_id": string,"node_type": string,"run_id": string,"sms_message_id": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"detail"?: string | null,"funnel_id": string,"id"?: string,"node_id": string,"node_type": string,"run_id": string,"sms_message_id"?: string | null,"status": string
+                  }
+                  Update: {
+                    "created_at"?: string,"detail"?: string | null,"funnel_id"?: string,"id"?: string,"node_id"?: string,"node_type"?: string,"run_id"?: string,"sms_message_id"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "funnel_run_steps_funnel_id_fkey"
+      columns: ["funnel_id"]
+isOneToOne: false
+      referencedRelation: "funnels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_run_steps_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "funnel_runs"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_run_steps_sms_message_id_fkey"
+      columns: ["sms_message_id"]
+isOneToOne: false
+      referencedRelation: "sms_messages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"funnel_runs": {
+                  Row: {
+                    "attempts": number,"completed_at": string | null,"contact_id": string | null,"context": NonNullable<Json>,"current_node_id": string | null,"funnel_id": string,"id": string,"last_error": string | null,"next_run_at": string,"phone": string,"started_at": string,"status": string,"submission_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"completed_at"?: string | null,"contact_id"?: string | null,"context"?: NonNullable<Json>,"current_node_id"?: string | null,"funnel_id": string,"id"?: string,"last_error"?: string | null,"next_run_at"?: string,"phone": string,"started_at"?: string,"status"?: string,"submission_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"completed_at"?: string | null,"contact_id"?: string | null,"context"?: NonNullable<Json>,"current_node_id"?: string | null,"funnel_id"?: string,"id"?: string,"last_error"?: string | null,"next_run_at"?: string,"phone"?: string,"started_at"?: string,"status"?: string,"submission_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "funnel_runs_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_runs_funnel_id_fkey"
+      columns: ["funnel_id"]
+isOneToOne: false
+      referencedRelation: "funnels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_runs_submission_id_fkey"
+      columns: ["submission_id"]
+isOneToOne: false
+      referencedRelation: "funnel_submissions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"funnel_submissions": {
+                  Row: {
+                    "contact_id": string | null,"created_at": string,"data": NonNullable<Json>,"funnel_id": string,"id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"funnel_id": string,"id"?: string,"user_id": string
+                  }
+                  Update: {
+                    "contact_id"?: string | null,"created_at"?: string,"data"?: NonNullable<Json>,"funnel_id"?: string,"id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "funnel_submissions_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_submissions_funnel_id_fkey"
+      columns: ["funnel_id"]
+isOneToOne: false
+      referencedRelation: "funnels"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"funnels": {
+                  Row: {
+                    "active_weekdays": (number)[] | null,"canvas": NonNullable<Json>,"contact_group_id": string | null,"created_at": string,"description": string | null,"ends_at": string | null,"form_brand": string | null,"form_description": string | null,"form_fields": NonNullable<Json>,"form_primary_color": string | null,"form_success_message": string | null,"form_title": string | null,"id": string,"name": string,"send_window_end": string | null,"send_window_start": string | null,"sender_name": string | null,"slug": string,"starts_at": string | null,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_primary_color"?: string | null,"form_success_message"?: string | null,"form_title"?: string | null,"id"?: string,"name": string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug": string,"starts_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_primary_color"?: string | null,"form_success_message"?: string | null,"form_title"?: string | null,"id"?: string,"name"?: string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug"?: string,"starts_at"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "funnels_contact_group_id_fkey"
+      columns: ["contact_group_id"]
+isOneToOne: false
+      referencedRelation: "contact_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notifications": {
+                  Row: {
+                    "contact_groups": (string)[] | null,"created_at": string,"id": string,"is_scheduled": boolean | null,"message_text": string,"notification_type": string,"recipients": (string)[],"scheduled_at": string | null,"sender_name": string,"sent_at": string | null,"status": string | null,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_groups"?: (string)[] | null,"created_at"?: string,"id"?: string,"is_scheduled"?: boolean | null,"message_text": string,"notification_type"?: string,"recipients": (string)[],"scheduled_at"?: string | null,"sender_name": string,"sent_at"?: string | null,"status"?: string | null,"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "contact_groups"?: (string)[] | null,"created_at"?: string,"id"?: string,"is_scheduled"?: boolean | null,"message_text"?: string,"notification_type"?: string,"recipients"?: (string)[],"scheduled_at"?: string | null,"sender_name"?: string,"sent_at"?: string | null,"status"?: string | null,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "company_name": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"id": string,"is_active": boolean,"ombala_token": string | null,"phone": string | null,"updated_at": string,"user_id": string,"user_type": Database["public"]['Enums']["user_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"ombala_token"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id": string,"user_type"?: Database["public"]['Enums']["user_type"]
+                  }
+                  Update: {
+                    "company_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"ombala_token"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id"?: string,"user_type"?: Database["public"]['Enums']["user_type"]
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"provider_credentials": {
+                  Row: {
+                    "account_sid": string | null,"auth_token": string | null,"created_at": string,"default_from": string | null,"id": string,"is_active": boolean,"messaging_service_sid": string | null,"provider": string,"updated_at": string,"updated_by": string | null,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "account_sid"?: string | null,"auth_token"?: string | null,"created_at"?: string,"default_from"?: string | null,"id"?: string,"is_active"?: boolean,"messaging_service_sid"?: string | null,"provider"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string | null
+                  }
+                  Update: {
+                    "account_sid"?: string | null,"auth_token"?: string | null,"created_at"?: string,"default_from"?: string | null,"id"?: string,"is_active"?: boolean,"messaging_service_sid"?: string | null,"provider"?: string,"updated_at"?: string,"updated_by"?: string | null,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"sms_messages": {
+                  Row: {
+                    "batch_id": string | null,"cost": number | null,"created_at": string,"delivery_rate": number | null,"error_message": string | null,"group_name": string | null,"id": string,"is_scheduled": boolean | null,"message_text": string,"notification_id": string | null,"ombala_message_id": string | null,"provider": string,"provider_message_id": string | null,"recipients": (string)[],"scheduled_at": string | null,"segments": number,"sender_name": string,"sent_at": string | null,"status": string | null,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "batch_id"?: string | null,"cost"?: number | null,"created_at"?: string,"delivery_rate"?: number | null,"error_message"?: string | null,"group_name"?: string | null,"id"?: string,"is_scheduled"?: boolean | null,"message_text": string,"notification_id"?: string | null,"ombala_message_id"?: string | null,"provider"?: string,"provider_message_id"?: string | null,"recipients": (string)[],"scheduled_at"?: string | null,"segments"?: number,"sender_name": string,"sent_at"?: string | null,"status"?: string | null,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "batch_id"?: string | null,"cost"?: number | null,"created_at"?: string,"delivery_rate"?: number | null,"error_message"?: string | null,"group_name"?: string | null,"id"?: string,"is_scheduled"?: boolean | null,"message_text"?: string,"notification_id"?: string | null,"ombala_message_id"?: string | null,"provider"?: string,"provider_message_id"?: string | null,"recipients"?: (string)[],"scheduled_at"?: string | null,"segments"?: number,"sender_name"?: string,"sent_at"?: string | null,"status"?: string | null,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sms_messages_notification_id_fkey"
+      columns: ["notification_id"]
+isOneToOne: false
+      referencedRelation: "notifications"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"system_settings": {
+                  Row: {
+                    "default_country_code": string,"default_provider": string,"enforce_credits": boolean,"id": boolean,"keyword_blocking_enabled": boolean,"require_sender_approval": boolean,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"tenant_credits": {
+                  Row: {
+                    "balance": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "balance"?: number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "balance"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"user_senders": {
+                  Row: {
+                    "created_at": string,"id": string,"is_default": boolean,"is_system_default": boolean,"justification": string | null,"ombala_sender_id": string | null,"phone_number": string | null,"provider_sender_id": string | null,"review_notes": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"sender_name": string,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_default"?: boolean,"is_system_default"?: boolean,"justification"?: string | null,"ombala_sender_id"?: string | null,"phone_number"?: string | null,"provider_sender_id"?: string | null,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sender_name": string,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_default"?: boolean,"is_system_default"?: boolean,"justification"?: string | null,"ombala_sender_id"?: string | null,"phone_number"?: string | null,"provider_sender_id"?: string | null,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"sender_name"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"webhook_groups": {
+                  Row: {
+                    "contact_group_id": string | null,"created_at": string,"id": string,"webhook_template_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_group_id"?: string | null,"created_at"?: string,"id"?: string,"webhook_template_id"?: string | null
+                  }
+                  Update: {
+                    "contact_group_id"?: string | null,"created_at"?: string,"id"?: string,"webhook_template_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "webhook_groups_contact_group_id_fkey"
+      columns: ["contact_group_id"]
+isOneToOne: false
+      referencedRelation: "contact_groups"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "webhook_groups_webhook_template_id_fkey"
+      columns: ["webhook_template_id"]
+isOneToOne: false
+      referencedRelation: "webhook_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"webhook_payloads": {
+                  Row: {
+                    "id": string,"payload": NonNullable<Json>,"received_at": string,"source": string | null,"user_id": string,"webhook_template_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"payload": NonNullable<Json>,"received_at"?: string,"source"?: string | null,"user_id": string,"webhook_template_id": string
+                  }
+                  Update: {
+                    "id"?: string,"payload"?: NonNullable<Json>,"received_at"?: string,"source"?: string | null,"user_id"?: string,"webhook_template_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "webhook_payloads_webhook_template_id_fkey"
+      columns: ["webhook_template_id"]
+isOneToOne: false
+      referencedRelation: "webhook_templates"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"webhook_templates": {
+                  Row: {
+                    "created_at": string,"error_count": number,"id": string,"is_active": boolean,"last_triggered": string | null,"message_template": string,"name": string,"sender_name": string,"success_count": number,"type": string,"updated_at": string,"user_id": string,"webhook_url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"error_count"?: number,"id"?: string,"is_active"?: boolean,"last_triggered"?: string | null,"message_template": string,"name": string,"sender_name": string,"success_count"?: number,"type": string,"updated_at"?: string,"user_id": string,"webhook_url": string
+                  }
+                  Update: {
+                    "created_at"?: string,"error_count"?: number,"id"?: string,"is_active"?: boolean,"last_triggered"?: string | null,"message_template"?: string,"name"?: string,"sender_name"?: string,"success_count"?: number,"type"?: string,"updated_at"?: string,"user_id"?: string,"webhook_url"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                }
+          }
+          Views: {
+            [_ in never]: never
+          }
+          Functions: {
+            "admin_adjust_credits":
+{ Args: { "p_amount": number,"p_reason"?: string,"p_user_id": string }; Returns: number
+                           },
+"admin_configure_user_profile":
+{ Args: { "p_company_name"?: string,"p_full_name": string,"p_phone"?: string,"p_user_type"?: string,"target_user_id": string }; Returns: {
+              "company_name": string | null,
+"created_at": string,
+"created_by": string | null,
+"full_name": string | null,
+"id": string,
+"is_active": boolean,
+"ombala_token": string | null,
+"phone": string | null,
+"updated_at": string,
+"user_id": string,
+"user_type": Database["public"]['Enums']["user_type"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_create_sender":
+{ Args: { "p_phone_number"?: string,"p_review_notes"?: string,"p_sender_name": string,"p_status"?: string,"p_user_id": string }; Returns: {
+              "created_at": string,
+"id": string,
+"is_default": boolean,
+"is_system_default": boolean,
+"justification": string | null,
+"ombala_sender_id": string | null,
+"phone_number": string | null,
+"provider_sender_id": string | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"sender_name": string,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "user_senders"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_get_user_detail":
+{ Args: { "p_user_id": string }; Returns: Json
+                           },
+"admin_list_deletion_requests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "completed_at": string,"deletion_report": Json,"id": string,"owner_company": string,"owner_email": string,"owner_name": string,"reason": string,"requested_at": string,"review_notes": string,"reviewed_at": string,"status": string,"user_id": string
+            }[]
+                           },
+"admin_list_senders":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "created_at": string,"id": string,"is_default": boolean,"is_system_default": boolean,"justification": string,"owner_company": string,"owner_name": string,"owner_type": Database["public"]['Enums']["user_type"],"phone_number": string,"review_notes": string,"reviewed_at": string,"sender_name": string,"status": string,"user_id": string
+            }[]
+                           },
+"admin_list_tenants":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "approved_senders": number,"company_name": string,"created_at": string,"credit_balance": number,"full_name": string,"is_active": boolean,"messages_sent": number,"pending_senders": number,"phone": string,"user_id": string,"user_type": Database["public"]['Enums']["user_type"]
+            }[]
+                           },
+"admin_review_deletion_request":
+{ Args: { "p_request_id": string,"p_review_notes"?: string,"p_status": string }; Returns: {
+              "completed_at": string | null,
+"deletion_report": Json | null,
+"id": string,
+"reason": string | null,
+"requested_at": string,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"status": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "data_deletion_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_review_sender":
+{ Args: { "p_phone_number"?: string,"p_review_notes"?: string,"p_sender_id": string,"p_status": string }; Returns: {
+              "created_at": string,
+"id": string,
+"is_default": boolean,
+"is_system_default": boolean,
+"justification": string | null,
+"ombala_sender_id": string | null,
+"phone_number": string | null,
+"provider_sender_id": string | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"sender_name": string,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "user_senders"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"admin_set_system_default_sender":
+{ Args: { "p_enabled"?: boolean,"p_sender_id": string }; Returns: boolean
+                           },
+"cancel_data_deletion":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"cancel_funnel_runs":
+{ Args: { "p_funnel_id": string }; Returns: number
+                           },
+"check_message_keywords":
+{ Args: { "p_message": string }; Returns: Json
+                           },
+"check_user_role":
+{ Args: { "required_role": string,"user_uuid": string }; Returns: boolean
+                           },
+"compact_text":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"create_funnel":
+{ Args: { "p_description"?: string,"p_name": string }; Returns: {
+              "active_weekdays": (number)[] | null,
+"canvas": NonNullable<Json>,
+"contact_group_id": string | null,
+"created_at": string,
+"description": string | null,
+"ends_at": string | null,
+"form_brand": string | null,
+"form_description": string | null,
+"form_fields": NonNullable<Json>,
+"form_primary_color": string | null,
+"form_success_message": string | null,
+"form_title": string | null,
+"id": string,
+"name": string,
+"send_window_end": string | null,
+"send_window_start": string | null,
+"sender_name": string | null,
+"slug": string,
+"starts_at": string | null,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "funnels"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"debit_credits":
+{ Args: { "p_amount": number,"p_reason"?: string,"p_user_id": string }; Returns: Json
+                           },
+"delete_contacts_bulk":
+{ Args: { "p_contact_ids": (string)[] }; Returns: number
+                           },
+"flatten_jsonb":
+{ Args: { "p_data": Json,"p_prefix"?: string }; Returns: {
+              "path": string,"value": string,"value_type": string
+            }[]
+                           },
+"get_credit_balance":
+{ Args: { "p_user_id"?: string }; Returns: number
+                           },
+"get_funnel_stats":
+{ Args: { "p_funnel_id": string }; Returns: Json
+                           },
+"get_last_webhook_payload":
+{ Args: { "p_template_id": string }; Returns: Json
+                           },
+"get_personal_data_summary":
+{ Args: { "p_user_id"?: string }; Returns: Json
+                           },
+"get_provider_credentials":
+{ Args: { "p_scope"?: string }; Returns: Json
+                           },
+"get_public_funnel":
+{ Args: { "p_slug": string }; Returns: Json
+                           },
+"get_usable_senders":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "id": string,"is_default": boolean,"is_system_default": boolean,"owned": boolean,"phone_number": string,"sender_name": string
+            }[]
+                           },
+"get_webhook_variables":
+{ Args: { "p_template_id": string }; Returns: {
+              "occurrences": number,"sample_value": string,"value_type": string,"variable": string
+            }[]
+                           },
+"has_super_admin":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"has_usable_provider":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"increment_webhook_error":
+{ Args: { "template_id": string }; Returns: boolean
+                           },
+"increment_webhook_success":
+{ Args: { "template_id": string }; Returns: boolean
+                           },
+"log_blocked_message":
+{ Args: { "p_matched": (string)[],"p_message_text": string,"p_origin"?: string,"p_recipients_count": number,"p_sender_name": string,"p_user_id": string }; Returns: string
+                           },
+"normalize_text":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"process_webhook_event":
+{ Args: { "p_contact_email"?: string,"p_contact_name": string,"p_contact_phone": string,"p_event_data": Json,"p_template_id": string }; Returns: Json
+                           },
+"record_webhook_payload":
+{ Args: { "p_payload": Json,"p_source"?: string,"p_template_id": string }; Returns: string
+                           },
+"refund_credits":
+{ Args: { "p_amount": number,"p_reason"?: string,"p_user_id": string }; Returns: number
+                           },
+"regex_escape":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"request_data_deletion":
+{ Args: { "p_reason"?: string }; Returns: {
+              "completed_at": string | null,
+"deletion_report": Json | null,
+"id": string,
+"reason": string | null,
+"requested_at": string,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"status": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "data_deletion_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"request_sender":
+{ Args: { "p_justification"?: string,"p_phone_number"?: string,"p_sender_name": string }; Returns: {
+              "created_at": string,
+"id": string,
+"is_default": boolean,
+"is_system_default": boolean,
+"justification": string | null,
+"ombala_sender_id": string | null,
+"phone_number": string | null,
+"provider_sender_id": string | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"sender_name": string,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "user_senders"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"resolve_provider_credentials":
+{ Args: { "p_user_id": string }; Returns: {
+              "account_sid": string | null,
+"auth_token": string | null,
+"created_at": string,
+"default_from": string | null,
+"id": string,
+"is_active": boolean,
+"messaging_service_sid": string | null,
+"provider": string,
+"updated_at": string,
+"updated_by": string | null,
+"user_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "provider_credentials"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"resolve_sender":
+{ Args: { "p_sender_name": string,"p_user_id": string }; Returns: {
+              "created_at": string,
+"id": string,
+"is_default": boolean,
+"is_system_default": boolean,
+"justification": string | null,
+"ombala_sender_id": string | null,
+"phone_number": string | null,
+"provider_sender_id": string | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"sender_name": string,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "user_senders"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"save_provider_credentials":
+{ Args: { "p_account_sid": string,"p_auth_token"?: string,"p_default_from"?: string,"p_is_active"?: boolean,"p_messaging_service_sid"?: string,"p_scope"?: string }; Returns: Json
+                           },
+"set_default_sender":
+{ Args: { "p_sender_id": string }; Returns: boolean
+                           },
+"slugify":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"unaccent":
+{ Args: { "": string }; Returns: string
+                           }
+          }
+          Enums: {
+            "user_type": "super_admin"|"admin"|"user"
+          }
+          CompositeTypes: {
+            [_ in never]: never
+          }
+        }
+}
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
+  ? (DefaultSchema["Tables"] & DefaultSchema["Views"])[DefaultSchemaTableNameOrOptions] extends {
+      Row: infer R
+    }
+    ? R
+    : never
+  : never
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Insert: infer I
+    }
+    ? I
+    : never
+  : never
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof DefaultSchema["Tables"]
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    : never = never
+> = DefaultSchemaTableNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema["Tables"]
+  ? DefaultSchema["Tables"][DefaultSchemaTableNameOrOptions] extends {
+      Update: infer U
+    }
+    ? U
+    : never
+  : never
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    | keyof DefaultSchema["Enums"]
+    | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    : never = never
+> = DefaultSchemaEnumNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
+  ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
+  : never
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    | keyof DefaultSchema["CompositeTypes"]
+    | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    : never = never
+> = PublicCompositeTypeNameOrOptions extends { schema: keyof DatabaseWithoutInternals }
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
+  ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
+  : never
+
+export const Constants = {
+  "graphql_public": {
+          Enums: {
+            
+          }
+        },"public": {
+          Enums: {
+            "user_type": ["super_admin", "admin", "user"]
+          }
+        }
+} as const

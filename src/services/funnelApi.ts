@@ -1,0 +1,262 @@
+// Funis de automação: CRUD, formulário público, execuções e estatísticas.
+
+import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
+
+export type FunnelStatus = 'draft' | 'active' | 'paused' | 'archived';
+
+export interface FormField {
+  key: string;
+  label: string;
+  type: 'text' | 'tel' | 'email' | 'number' | 'textarea';
+  required?: boolean;
+  placeholder?: string;
+}
+
+export interface CanvasNode {
+  id: string;
+  type: 'startNode' | 'messageNode' | 'delayNode' | 'conditionNode';
+  position: { x: number; y: number };
+  data: Record<string, unknown>;
+}
+
+export interface CanvasEdge {
+  id: string;
+  source: string;
+  target: string;
+  sourceHandle?: string | null;
+  targetHandle?: string | null;
+}
+
+export interface FunnelCanvas {
+  nodes: CanvasNode[];
+  edges: CanvasEdge[];
+}
+
+export interface Funnel {
+  id: string;
+  user_id: string;
+  name: string;
+  description: string | null;
+  status: FunnelStatus;
+  slug: string;
+  form_title: string | null;
+  form_brand: string | null;
+  form_description: string | null;
+  form_success_message: string | null;
+  form_primary_color: string | null;
+  form_fields: FormField[];
+  contact_group_id: string | null;
+  canvas: FunnelCanvas;
+  sender_name: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  send_window_start: string | null;
+  send_window_end: string | null;
+  active_weekdays: number[] | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FunnelStats {
+  submissions: number;
+  submissions_today: number;
+  runs_running: number;
+  runs_completed: number;
+  runs_failed: number;
+  messages_sent: number;
+  messages_failed: number;
+  last_submission_at: string | null;
+  daily: Array<{ dia: string; total: number }>;
+}
+
+export const listFunnels = async (): Promise<Funnel[]> => {
+  const { data, error } = await supabase
+    .from('funnels')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('Erro ao listar funis:', error);
+    return [];
+  }
+  return (data ?? []) as unknown as Funnel[];
+};
+
+export const getFunnel = async (id: string): Promise<Funnel | null> => {
+  const { data, error } = await supabase
+    .from('funnels')
+    .select('*')
+    .eq('id', id)
+    .maybeSingle();
+
+  if (error) throw new Error(error.message);
+  return (data ?? null) as unknown as Funnel | null;
+};
+
+export const createFunnel = async (name: string, description?: string): Promise<Funnel> => {
+  const { data, error } = await supabase.rpc('create_funnel', {
+    p_name: name,
+    p_description: description || null,
+  });
+
+  if (error) throw new Error(error.message);
+  return data as unknown as Funnel;
+};
+
+export const updateFunnel = async (
+  id: string,
+  updates: Partial<Omit<Funnel, 'id' | 'user_id' | 'slug' | 'created_at' | 'updated_at'>>,
+): Promise<Funnel> => {
+  const { data, error } = await supabase
+    .from('funnels')
+    .update(updates as never)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) throw new Error(error.message);
+  return data as unknown as Funnel;
+};
+
+export const deleteFunnel = async (id: string): Promise<void> => {
+  const { error } = await supabase.from('funnels').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+};
+
+export const getFunnelStats = async (id: string): Promise<FunnelStats> => {
+  const { data, error } = await supabase.rpc('get_funnel_stats', { p_funnel_id: id });
+  if (error) throw new Error(error.message);
+  return data as unknown as FunnelStats;
+};
+
+/** Cancela todas as execuções em andamento. Usado ao pausar ou arquivar. */
+export const cancelFunnelRuns = async (id: string): Promise<number> => {
+  const { data, error } = await supabase.rpc('cancel_funnel_runs', { p_funnel_id: id });
+  if (error) throw new Error(error.message);
+  return Number(data ?? 0);
+};
+
+export interface FunnelRun {
+  id: string;
+  phone: string;
+  status: string;
+  current_node_id: string | null;
+  next_run_at: string;
+  last_error: string | null;
+  started_at: string;
+  completed_at: string | null;
+}
+
+export const listFunnelRuns = async (funnelId: string, limit = 50): Promise<FunnelRun[]> => {
+  const { data, error } = await supabase
+    .from('funnel_runs')
+    .select('id, phone, status, current_node_id, next_run_at, last_error, started_at, completed_at')
+    .eq('funnel_id', funnelId)
+    .order('started_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Erro ao listar execuções:', error);
+    return [];
+  }
+  return (data ?? []) as FunnelRun[];
+};
+
+export interface FunnelSubmission {
+  id: string;
+  data: Record<string, unknown>;
+  created_at: string;
+}
+
+export const listFunnelSubmissions = async (
+  funnelId: string,
+  limit = 100,
+): Promise<FunnelSubmission[]> => {
+  const { data, error } = await supabase
+    .from('funnel_submissions')
+    .select('id, data, created_at')
+    .eq('funnel_id', funnelId)
+    .order('created_at', { ascending: false })
+    .limit(limit);
+
+  if (error) {
+    console.error('Erro ao listar inscrições:', error);
+    return [];
+  }
+  return (data ?? []) as unknown as FunnelSubmission[];
+};
+
+/** Dispara o motor para os funis do próprio usuário, sem esperar o cron. */
+export const processFunnels = async (): Promise<{
+  processed: number; advanced: number; failed: number; skipped?: number;
+}> => {
+  const { data, error } = await supabase.functions.invoke('process-funnels', { body: {} });
+
+  if (error) {
+    const context = (error as { context?: Response }).context;
+    if (context && typeof context.json === 'function') {
+      try {
+        const body = await context.json();
+        throw new Error(body.error ?? error.message);
+      } catch (parsed) {
+        if (parsed instanceof Error && parsed.message !== error.message) throw parsed;
+      }
+    }
+    throw new Error(error.message);
+  }
+
+  return data ?? { processed: 0, advanced: 0, failed: 0 };
+};
+
+// ---------------------------------------------------------------------------
+// Formulário público
+// ---------------------------------------------------------------------------
+
+export interface PublicFunnel {
+  slug: string;
+  closed: boolean;
+  form_title: string;
+  form_brand: string | null;
+  form_description: string | null;
+  form_success_message: string | null;
+  form_primary_color: string | null;
+  form_fields: FormField[];
+}
+
+export const getPublicFunnel = async (slug: string): Promise<PublicFunnel | null> => {
+  const { data, error } = await supabase.rpc('get_public_funnel', { p_slug: slug });
+  if (error) throw new Error(error.message);
+  return (data ?? null) as unknown as PublicFunnel | null;
+};
+
+export const submitFunnelForm = async (
+  slug: string,
+  formData: Record<string, unknown>,
+): Promise<{ success: boolean; message: string; automation_started: boolean }> => {
+  const { data, error } = await supabase.functions.invoke('funnel-submit', {
+    body: { slug, data: formData },
+  });
+
+  if (error) {
+    const context = (error as { context?: Response }).context;
+    if (context && typeof context.json === 'function') {
+      try {
+        const body = await context.json();
+        throw new Error(body.error ?? 'Não foi possível enviar o formulário');
+      } catch (parsed) {
+        if (parsed instanceof Error) throw parsed;
+      }
+    }
+    throw new Error(error.message);
+  }
+
+  return data;
+};
+
+/** URL pública do formulário, para partilhar e gerar o QR code. */
+export const getFunnelFormUrl = (slug: string): string =>
+  `${window.location.origin}/f/${slug}`;
+
+/** URL da Edge Function, útil para integrações diretas. */
+export const getFunnelSubmitEndpoint = (): string =>
+  `${SUPABASE_URL}/functions/v1/funnel-submit`;
