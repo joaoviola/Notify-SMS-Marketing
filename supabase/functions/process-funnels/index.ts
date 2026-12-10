@@ -13,10 +13,17 @@ import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supa
 import { corsHeaders, jsonResponse, preflight } from '../_shared/cors.ts';
 import { loadSystemSettings, runSendPipeline, type SystemSettings } from '../_shared/sendPipeline.ts';
 import { renderTemplate } from '../_shared/twilio.ts';
+import { proximoDisparoDoBloco, regraValida, type BlockSchedule } from '../_shared/blockSchedule.ts';
 
 const MAX_RUNS_PER_INVOCATION = 100;
 // Um bloco que falha é tentado novamente; passando disso a execução é encerrada.
 const MAX_ATTEMPTS = 3;
+// Teto de blocos percorridos numa execução. Um laço no canvas faria a
+// execução girar para sempre; acima disto ela é encerrada com erro.
+const MAX_STEPS_POR_EXECUCAO = 200;
+// Enquanto um processador trabalha numa execução, ela fica reservada por
+// este tempo. Protege da corrida entre o cron e o botão "Processar agora".
+const RESERVA_SEGUNDOS = 600;
 
 interface CanvasNode {
   id: string;
@@ -45,6 +52,7 @@ interface FunnelRow {
   canvas: Canvas;
   starts_at: string | null;
   ends_at: string | null;
+  allow_resend: boolean;
   send_window_start: string | null;
   send_window_end: string | null;
   active_weekdays: number[] | null;
@@ -59,6 +67,7 @@ interface RunRow {
   current_node_id: string | null;
   context: Record<string, unknown>;
   attempts: number;
+  steps_taken: number;
 }
 
 /** Converte "HH:MM:SS" em minutos desde a meia-noite. */
@@ -214,10 +223,21 @@ async function advanceRun(
     const expected = String(node.data?.value ?? '').toLowerCase();
     const actual = String(run.context?.[field] ?? '').toLowerCase();
 
+    // Comparação numérica só quando os dois lados são números
+    const numA = Number(actual.replace(',', '.'));
+    const numB = Number(expected.replace(',', '.'));
+    const numerico = !Number.isNaN(numA) && !Number.isNaN(numB);
+
     let result: boolean;
     switch (operator) {
       case 'equals': result = actual === expected; break;
+      case 'not_equals': result = actual !== expected; break;
       case 'contains': result = actual.includes(expected); break;
+      case 'not_contains': result = !actual.includes(expected); break;
+      case 'starts_with': result = actual.startsWith(expected); break;
+      case 'empty': result = actual.trim() === ''; break;
+      case 'gt': result = numerico && numA > numB; break;
+      case 'lt': result = numerico && numA < numB; break;
       case 'not_empty': result = actual.trim() !== ''; break;
       default: result = actual.trim() !== '';
     }
@@ -239,13 +259,22 @@ async function advanceRun(
 
   // --- bloco de mensagem --------------------------------------------------
   if (node.type === 'messageNode') {
-    // Respeita janela de horário antes de disparar
-    const allowed = nextAllowedTime(funnel, new Date());
+    // A regra do próprio bloco manda sobre a janela geral do funil: ela é
+    // específica ("dia 1 de cada mês às 09:00"), a do funil é só um limite.
+    const regra = node.data?.schedule as BlockSchedule | undefined;
+    const allowed = regraValida(regra)
+      ? proximoDisparoDoBloco(regra, new Date(), settings.timezone_offset_minutes)
+      : nextAllowedTime(funnel, new Date());
+
     if (allowed) {
       await admin
         .from('funnel_runs')
         .update({ next_run_at: allowed.toISOString() })
         .eq('id', run.id);
+      await logStep(
+        admin, run, node, 'scheduled',
+        `Aguardando a regra do bloco: ${allowed.toISOString()}`,
+      );
       return 'scheduled';
     }
 
@@ -268,6 +297,48 @@ async function advanceRun(
 
     const message = renderTemplate(template, run.context ?? {});
 
+    // Reserva a entrega antes de gastar crédito. A chave única no banco é
+    // quem garante que este contato não recebe este bloco duas vezes —
+    // valha o que valer o desenho do canvas ou quantos processadores
+    // estejam a correr. Um funil que queira repetir de propósito liga
+    // allow_resend.
+    if (!funnel.allow_resend) {
+      const { error: reservaErro } = await admin
+        .from('funnel_deliveries')
+        .insert({
+          funnel_id: funnel.id,
+          user_id: funnel.user_id,
+          node_id: node.id,
+          contact_id: run.contact_id,
+          phone: run.phone,
+          run_id: run.id,
+        });
+
+      // 23505 = violação da chave única: já foi entregue antes
+      if (reservaErro && (reservaErro as { code?: string }).code === '23505') {
+        await logStep(
+          admin, run, node, 'skipped',
+          'Este contato já recebeu esta mensagem. Nada enviado.',
+        );
+        const seguinte = findNextNode(canvas, node.id);
+        if (!seguinte) {
+          await finishRun(admin, run.id, 'completed');
+          return 'done';
+        }
+        await admin
+          .from('funnel_runs')
+          .update({ current_node_id: seguinte.id, next_run_at: new Date().toISOString() })
+          .eq('id', run.id);
+        return 'scheduled';
+      }
+
+      if (reservaErro) {
+        await logStep(admin, run, node, 'failed', reservaErro.message);
+        await finishRun(admin, run.id, 'failed', reservaErro.message);
+        return 'failed';
+      }
+    }
+
     const outcome = await runSendPipeline(
       admin,
       {
@@ -282,6 +353,16 @@ async function advanceRun(
     );
 
     if (!outcome.ok) {
+      // Nada saiu: devolve a reserva para a tentativa seguinte poder enviar
+      if (!funnel.allow_resend) {
+        await admin
+          .from('funnel_deliveries')
+          .delete()
+          .eq('funnel_id', funnel.id)
+          .eq('node_id', node.id)
+          .eq('phone', run.phone);
+      }
+
       const attempts = run.attempts + 1;
       await logStep(admin, run, node, 'failed', outcome.error);
 
@@ -373,7 +454,7 @@ serve(async (req) => {
   try {
     let query = admin
       .from('funnel_runs')
-      .select('id, funnel_id, user_id, contact_id, phone, current_node_id, context, attempts')
+      .select('id, funnel_id, user_id, contact_id, phone, current_node_id, context, attempts, steps_taken')
       .eq('status', 'running')
       .lte('next_run_at', new Date().toISOString())
       .order('next_run_at', { ascending: true })
@@ -432,6 +513,33 @@ serve(async (req) => {
         skipped++;
         continue;
       }
+
+      // Um laço no canvas faria esta execução girar sem fim. O teto corta.
+      if (run.steps_taken >= MAX_STEPS_POR_EXECUCAO) {
+        await finishRun(
+          admin, run.id, 'failed',
+          `A execução passou de ${MAX_STEPS_POR_EXECUCAO} blocos. Verifique se há uma ligação em círculo no canvas.`,
+        );
+        failed++;
+        continue;
+      }
+
+      // Reserva atômica: se outro processador já pegou esta execução, a
+      // função devolve false e seguimos em frente sem a tocar.
+      const { data: reservada } = await admin.rpc('claim_funnel_run', {
+        p_run_id: run.id,
+        p_lease_seconds: RESERVA_SEGUNDOS,
+      });
+
+      if (!reservada) {
+        skipped++;
+        continue;
+      }
+
+      await admin
+        .from('funnel_runs')
+        .update({ steps_taken: run.steps_taken + 1 })
+        .eq('id', run.id);
 
       const result = await advanceRun(admin, run, funnel, settings);
       if (result === 'failed') failed++;

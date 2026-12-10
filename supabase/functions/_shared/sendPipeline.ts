@@ -20,6 +20,8 @@ export interface SystemSettings {
   require_sender_approval: boolean;
   default_provider: string;
   default_country_code: string;
+  /** Deslocamento do fuso local em minutos. Angola = 60. */
+  timezone_offset_minutes: number;
 }
 
 export interface SendRequest {
@@ -80,7 +82,7 @@ export async function loadSystemSettings(
   const { data } = await admin
     .from('system_settings')
     .select(
-      'enforce_credits, keyword_blocking_enabled, require_sender_approval, default_provider, default_country_code',
+      'enforce_credits, keyword_blocking_enabled, require_sender_approval, default_provider, default_country_code, timezone_offset_minutes',
     )
     .eq('id', true)
     .maybeSingle();
@@ -91,6 +93,7 @@ export async function loadSystemSettings(
     require_sender_approval: data?.require_sender_approval ?? true,
     default_provider: data?.default_provider ?? 'twilio',
     default_country_code: data?.default_country_code ?? '55',
+    timezone_offset_minutes: data?.timezone_offset_minutes ?? 60,
   };
 }
 

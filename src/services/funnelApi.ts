@@ -90,6 +90,8 @@ export interface Funnel {
   max_submissions_per_session: number;
   submission_window_minutes: number;
   webhook_token: string | null;
+  /** Falso (padrão): cada contato recebe cada bloco uma única vez. */
+  allow_resend: boolean;
   canvas_direction: CanvasDirection;
   entry_source: EntrySource;
   form_fields: FormField[];

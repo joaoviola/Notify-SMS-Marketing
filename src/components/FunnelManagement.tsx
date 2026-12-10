@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Workflow, Plus, ArrowLeft, Play, Pause, Trash2, Loader2, Users,
-  Send, CheckCircle2, XCircle, Clock, RefreshCw, Zap, Calendar, ShieldAlert,
+  Send, CheckCircle2, XCircle, Clock, RefreshCw, Zap, Calendar, ShieldAlert, ShieldCheck, AlertTriangle,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -630,6 +630,7 @@ function FunnelRules({
     send_window_start: funnel.send_window_start?.slice(0, 5) ?? '',
     send_window_end: funnel.send_window_end?.slice(0, 5) ?? '',
     active_weekdays: funnel.active_weekdays ?? [0, 1, 2, 3, 4, 5, 6],
+    allow_resend: Boolean(funnel.allow_resend),
   });
 
   const toggleWeekday = (day: number) => {
@@ -736,6 +737,40 @@ function FunnelRules({
             </div>
           </div>
 
+          {/* Proteção contra repetição: o padrão é seguro, e sair dele é
+              uma decisão consciente do dono do funil. */}
+          <div className="rounded-lg border p-3">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <Label htmlFor="rules-resend" className="flex items-center gap-1.5">
+                  <ShieldCheck className="h-3.5 w-3.5 marca-cor" />
+                  Repetir mensagens para o mesmo contato
+                </Label>
+                <p className="mt-1 text-xs text-gray-600">
+                  Desligado, cada pessoa recebe cada mensagem desta automação
+                  <strong> uma única vez</strong>, mesmo que entre de novo no
+                  funil. É o que impede a mesma oferta de sair dez vezes e
+                  consumir crédito à toa.
+                </p>
+              </div>
+              <Switch
+                id="rules-resend"
+                checked={rules.allow_resend}
+                onCheckedChange={(v) => setRules((p) => ({ ...p, allow_resend: v }))}
+              />
+            </div>
+            {rules.allow_resend && (
+              <Alert className="mt-2 border-amber-300 bg-amber-50 py-2">
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-700" />
+                <AlertDescription className="text-xs text-amber-900">
+                  Ligado, a mesma pessoa pode receber a mesma mensagem outra
+                  vez. Só faz sentido em funis feitos para repetir, como um
+                  lembrete mensal. Acompanhe o consumo de créditos.
+                </AlertDescription>
+              </Alert>
+            )}
+          </div>
+
           <Button
             className="w-full"
             disabled={saving}
@@ -757,6 +792,7 @@ function FunnelRules({
                 send_window_start: rules.send_window_start || null,
                 send_window_end: rules.send_window_end || null,
                 active_weekdays: rules.active_weekdays,
+                allow_resend: rules.allow_resend,
               });
             }}
           >

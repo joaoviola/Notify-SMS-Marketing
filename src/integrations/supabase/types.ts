@@ -147,6 +147,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"funnel_deliveries": {
+                  Row: {
+                    "contact_id": string | null,"created_at": string,"funnel_id": string,"id": string,"message_id": string | null,"node_id": string,"phone": string,"run_id": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_id"?: string | null,"created_at"?: string,"funnel_id": string,"id"?: string,"message_id"?: string | null,"node_id": string,"phone": string,"run_id"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "contact_id"?: string | null,"created_at"?: string,"funnel_id"?: string,"id"?: string,"message_id"?: string | null,"node_id"?: string,"phone"?: string,"run_id"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "funnel_deliveries_contact_id_fkey"
+      columns: ["contact_id"]
+isOneToOne: false
+      referencedRelation: "contacts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_deliveries_funnel_id_fkey"
+      columns: ["funnel_id"]
+isOneToOne: false
+      referencedRelation: "funnels"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "funnel_deliveries_run_id_fkey"
+      columns: ["run_id"]
+isOneToOne: false
+      referencedRelation: "funnel_runs"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"funnel_run_steps": {
                   Row: {
                     "created_at": string,"detail": string | null,"funnel_id": string,"id": string,"node_id": string,"node_type": string,"run_id": string,"sms_message_id": string | null,"status": string
@@ -181,14 +213,14 @@ isOneToOne: false
                   ]
                 },"funnel_runs": {
                   Row: {
-                    "attempts": number,"completed_at": string | null,"contact_id": string | null,"context": NonNullable<Json>,"current_node_id": string | null,"funnel_id": string,"id": string,"last_error": string | null,"next_run_at": string,"phone": string,"started_at": string,"status": string,"submission_id": string | null,"user_id": string
+                    "attempts": number,"completed_at": string | null,"contact_id": string | null,"context": NonNullable<Json>,"current_node_id": string | null,"funnel_id": string,"id": string,"last_error": string | null,"next_run_at": string,"phone": string,"started_at": string,"status": string,"steps_taken": number,"submission_id": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "attempts"?: number,"completed_at"?: string | null,"contact_id"?: string | null,"context"?: NonNullable<Json>,"current_node_id"?: string | null,"funnel_id": string,"id"?: string,"last_error"?: string | null,"next_run_at"?: string,"phone": string,"started_at"?: string,"status"?: string,"submission_id"?: string | null,"user_id": string
+                    "attempts"?: number,"completed_at"?: string | null,"contact_id"?: string | null,"context"?: NonNullable<Json>,"current_node_id"?: string | null,"funnel_id": string,"id"?: string,"last_error"?: string | null,"next_run_at"?: string,"phone": string,"started_at"?: string,"status"?: string,"steps_taken"?: number,"submission_id"?: string | null,"user_id": string
                   }
                   Update: {
-                    "attempts"?: number,"completed_at"?: string | null,"contact_id"?: string | null,"context"?: NonNullable<Json>,"current_node_id"?: string | null,"funnel_id"?: string,"id"?: string,"last_error"?: string | null,"next_run_at"?: string,"phone"?: string,"started_at"?: string,"status"?: string,"submission_id"?: string | null,"user_id"?: string
+                    "attempts"?: number,"completed_at"?: string | null,"contact_id"?: string | null,"context"?: NonNullable<Json>,"current_node_id"?: string | null,"funnel_id"?: string,"id"?: string,"last_error"?: string | null,"next_run_at"?: string,"phone"?: string,"started_at"?: string,"status"?: string,"steps_taken"?: number,"submission_id"?: string | null,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -239,14 +271,14 @@ isOneToOne: false
                   ]
                 },"funnels": {
                   Row: {
-                    "active_weekdays": (number)[] | null,"canvas": NonNullable<Json>,"canvas_direction": string,"contact_group_id": string | null,"created_at": string,"description": string | null,"ends_at": string | null,"entry_source": string,"form_banner_url": string | null,"form_brand": string | null,"form_description": string | null,"form_fields": NonNullable<Json>,"form_layout": string,"form_logo_url": string | null,"form_primary_color": string | null,"form_steps": NonNullable<Json>,"form_success_message": string | null,"form_theme": NonNullable<Json>,"form_title": string | null,"id": string,"max_submissions_per_session": number,"name": string,"send_window_end": string | null,"send_window_start": string | null,"sender_name": string | null,"slug": string,"starts_at": string | null,"status": string,"submission_window_minutes": number,"tracking": NonNullable<Json>,"updated_at": string,"user_id": string,"webhook_token": string | null
+                    "active_weekdays": (number)[] | null,"allow_resend": boolean,"canvas": NonNullable<Json>,"canvas_direction": string,"contact_group_id": string | null,"created_at": string,"description": string | null,"ends_at": string | null,"entry_source": string,"form_banner_url": string | null,"form_brand": string | null,"form_description": string | null,"form_fields": NonNullable<Json>,"form_layout": string,"form_logo_url": string | null,"form_primary_color": string | null,"form_steps": NonNullable<Json>,"form_success_message": string | null,"form_theme": NonNullable<Json>,"form_title": string | null,"id": string,"max_submissions_per_session": number,"name": string,"send_window_end": string | null,"send_window_start": string | null,"sender_name": string | null,"slug": string,"starts_at": string | null,"status": string,"submission_window_minutes": number,"tracking": NonNullable<Json>,"updated_at": string,"user_id": string,"webhook_token": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"entry_source"?: string,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name": string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug": string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"webhook_token"?: string | null
+                    "active_weekdays"?: (number)[] | null,"allow_resend"?: boolean,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"entry_source"?: string,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name": string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug": string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"webhook_token"?: string | null
                   }
                   Update: {
-                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"entry_source"?: string,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name"?: string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug"?: string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"webhook_token"?: string | null
+                    "active_weekdays"?: (number)[] | null,"allow_resend"?: boolean,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"entry_source"?: string,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name"?: string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug"?: string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"webhook_token"?: string | null
                   }
                   Relationships: [
                     {
@@ -389,14 +421,14 @@ isOneToOne: false
                   ]
                 },"system_settings": {
                   Row: {
-                    "brand_accent_color": string,"brand_favicon_url": string | null,"brand_logo_url": string | null,"brand_name": string,"brand_primary_color": string,"brand_slogan": string,"default_country_code": string,"default_provider": string,"enforce_credits": boolean,"id": boolean,"keyword_blocking_enabled": boolean,"require_sender_approval": boolean,"support_email": string | null,"support_phone": string | null,"updated_at": string,"updated_by": string | null
+                    "brand_accent_color": string,"brand_favicon_url": string | null,"brand_logo_url": string | null,"brand_name": string,"brand_primary_color": string,"brand_slogan": string,"default_country_code": string,"default_provider": string,"enforce_credits": boolean,"id": boolean,"keyword_blocking_enabled": boolean,"require_sender_approval": boolean,"support_email": string | null,"support_phone": string | null,"timezone_offset_minutes": number,"updated_at": string,"updated_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "brand_accent_color"?: string,"brand_favicon_url"?: string | null,"brand_logo_url"?: string | null,"brand_name"?: string,"brand_primary_color"?: string,"brand_slogan"?: string,"default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                    "brand_accent_color"?: string,"brand_favicon_url"?: string | null,"brand_logo_url"?: string | null,"brand_name"?: string,"brand_primary_color"?: string,"brand_slogan"?: string,"default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"timezone_offset_minutes"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Update: {
-                    "brand_accent_color"?: string,"brand_favicon_url"?: string | null,"brand_logo_url"?: string | null,"brand_name"?: string,"brand_primary_color"?: string,"brand_slogan"?: string,"default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                    "brand_accent_color"?: string,"brand_favicon_url"?: string | null,"brand_logo_url"?: string | null,"brand_name"?: string,"brand_primary_color"?: string,"brand_slogan"?: string,"default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"timezone_offset_minutes"?: number,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     
@@ -707,6 +739,9 @@ isOneToOne: false
 "check_user_role":
 { Args: { "required_role": string,"user_uuid": string }; Returns: boolean
                            },
+"claim_funnel_run":
+{ Args: { "p_lease_seconds"?: number,"p_run_id": string }; Returns: boolean
+                           },
 "compact_text":
 { Args: { "p_text": string }; Returns: string
                            },
@@ -719,6 +754,7 @@ isOneToOne: false
 "create_funnel":
 { Args: { "p_description"?: string,"p_name": string }; Returns: {
               "active_weekdays": (number)[] | null,
+"allow_resend": boolean,
 "canvas": NonNullable<Json>,
 "canvas_direction": string,
 "contact_group_id": string | null,
@@ -780,6 +816,11 @@ isOneToOne: false
                            },
 "get_credit_balance":
 { Args: { "p_user_id"?: string }; Returns: number
+                           },
+"get_funnel_delivery_stats":
+{ Args: { "p_funnel_id": string }; Returns: {
+              "entregues": number,"node_id": string,"ultimo": string
+            }[]
                            },
 "get_funnel_stats":
 { Args: { "p_funnel_id": string }; Returns: Json
@@ -982,6 +1023,7 @@ isOneToOne: false
 "resolve_funnel_by_token":
 { Args: { "p_token": string }; Returns: {
               "active_weekdays": (number)[] | null,
+"allow_resend": boolean,
 "canvas": NonNullable<Json>,
 "canvas_direction": string,
 "contact_group_id": string | null,

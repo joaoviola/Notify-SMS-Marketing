@@ -47,7 +47,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   MessageSquare, Timer, GitBranch, Play, Trash2, Save, Loader2, Plus,
-  Maximize2, Minimize2, Eraser, Info, X, Link2Off, Wand2,
+  Maximize2, Minimize2, Eraser, Info, X, Link2Off, Wand2, Clock,
   MoveHorizontal, MoveVertical, LayoutTemplate, Copy,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -56,6 +56,9 @@ import type {
   FunnelCanvas as CanvasData,
 } from "@/services/funnelApi";
 import { FUNNEL_TEMPLATES, relayoutCanvas } from "./funnelTemplates";
+import {
+  BlockScheduleEditor, descreverRegra, type BlockSchedule,
+} from "@/components/funnel/BlockScheduleEditor";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
@@ -109,6 +112,19 @@ const CanvasUiContext = createContext<{
   onDeleteNode: (id: string) => void;
   onChangeEntrySource: (source: EntrySource) => void;
 }>({ direction: 'TB', onDeleteNode: () => {}, onChangeEntrySource: () => {} });
+
+/** Leitura em português de cada teste, para a frase que explica a condição. */
+const OPERADOR_TEXTO: Record<string, string> = {
+  not_empty: 'estiver preenchido',
+  empty: 'estiver vazio',
+  equals: 'for igual a',
+  not_equals: 'for diferente de',
+  contains: 'contiver',
+  not_contains: 'não contiver',
+  starts_with: 'começar por',
+  gt: 'for maior que',
+  lt: 'for menor que',
+};
 
 const NODE_DEFAULTS: Record<NodeKind, Record<string, unknown>> = {
   startNode: {},
@@ -209,6 +225,7 @@ function StartNode({ data, selected }: NodeProps) {
 
 function MessageNode({ id, data, selected }: NodeProps) {
   const message = String(data?.message ?? '');
+  const schedule = data?.schedule as BlockSchedule | undefined;
   const pos = useHandlePositions();
   const onDelete = useDeleteNode(id);
   return (
@@ -219,6 +236,11 @@ function MessageNode({ id, data, selected }: NodeProps) {
       ) : (
         <p className="text-amber-600 italic">clique e escreva a mensagem</p>
       )}
+      {/* A regra de horário é tão importante quanto o texto: fica à vista */}
+      <p className="mt-1 flex items-center gap-1 border-t pt-1 text-[9px] text-gray-500">
+        <Clock className="h-2.5 w-2.5 shrink-0" />
+        <span className="truncate">{descreverRegra(schedule)}</span>
+      </p>
       <Handle type="source" position={pos.source} style={handleStyle(NODE_META.messageNode.accent)} />
     </NodeShell>
   );
@@ -827,16 +849,10 @@ function FunnelCanvasInner({
                     </div>
                   )}
 
-                  <div>
-                    <Label htmlFor="node-sender" className="text-xs">Remetente (opcional)</Label>
-                    <Input
-                      id="node-sender"
-                      className="text-xs"
-                      value={String(selectedNode.data?.sender_name ?? '')}
-                      onChange={(e) => updateSelected({ sender_name: e.target.value })}
-                      placeholder="usa o remetente do funil"
-                    />
-                  </div>
+                  <BlockScheduleEditor
+                    value={selectedNode.data?.schedule as BlockSchedule | undefined}
+                    onChange={(schedule) => updateSelected({ schedule })}
+                  />
                 </>
               ) : selectedNode.type === 'delayNode' ? (
                 <>
@@ -887,39 +903,43 @@ function FunnelCanvasInner({
                     ))}
                   </div>
                   <p className="text-[11px] text-gray-500">
-                    Se a espera cair fora da janela de horário do funil, o envio escorrega
-                    para a próxima janela permitida.
+                    A espera conta a partir do bloco anterior. A hora exata do envio
+                    é a regra do bloco de mensagem seguinte.
                   </p>
                 </>
               ) : (
                 <>
                   <div>
-                    <Label htmlFor="node-field" className="text-xs">Campo do formulário</Label>
-                    {availableVariables.length > 0 ? (
-                      <Select
-                        value={String(selectedNode.data?.field ?? '')}
-                        onValueChange={(v) => updateSelected({ field: v })}
-                      >
-                        <SelectTrigger id="node-field" className="text-xs">
-                          <SelectValue placeholder="Escolha o campo" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {availableVariables.map((v) => (
-                            <SelectItem key={v} value={v}>{v}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    ) : (
-                      <Input
-                        id="node-field"
-                        className="text-xs"
-                        value={String(selectedNode.data?.field ?? '')}
-                        onChange={(e) => updateSelected({ field: e.target.value })}
-                      />
+                    <Label htmlFor="node-field" className="text-xs">Campo a verificar</Label>
+                    {/* Sempre digitável: o campo pode vir de um webhook que
+                        ainda não enviou nada, e aí a lista está vazia. */}
+                    <Input
+                      id="node-field"
+                      className="text-xs"
+                      value={String(selectedNode.data?.field ?? '')}
+                      onChange={(e) => updateSelected({ field: e.target.value })}
+                      placeholder="nome, cidade, pedido.valor…"
+                    />
+                    {availableVariables.length > 0 && (
+                      <div className="mt-1 flex flex-wrap gap-1">
+                        {availableVariables.map((v) => (
+                          <Button
+                            key={v}
+                            type="button"
+                            size="sm"
+                            variant={selectedNode.data?.field === v ? 'default' : 'outline'}
+                            className="h-6 px-1.5 font-mono text-[10px]"
+                            onClick={() => updateSelected({ field: v })}
+                          >
+                            {v}
+                          </Button>
+                        ))}
+                      </div>
                     )}
                   </div>
+
                   <div>
-                    <Label className="text-xs">Condição</Label>
+                    <Label className="text-xs">Teste</Label>
                     <Select
                       value={String(selectedNode.data?.operator ?? 'not_empty')}
                       onValueChange={(v) => updateSelected({ operator: v })}
@@ -927,26 +947,46 @@ function FunnelCanvasInner({
                       <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="not_empty">Está preenchido</SelectItem>
+                        <SelectItem value="empty">Está vazio</SelectItem>
                         <SelectItem value="equals">É igual a</SelectItem>
+                        <SelectItem value="not_equals">É diferente de</SelectItem>
                         <SelectItem value="contains">Contém</SelectItem>
+                        <SelectItem value="not_contains">Não contém</SelectItem>
+                        <SelectItem value="starts_with">Começa por</SelectItem>
+                        <SelectItem value="gt">É maior que (número)</SelectItem>
+                        <SelectItem value="lt">É menor que (número)</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>
-                  {selectedNode.data?.operator !== 'not_empty' && (
+
+                  {!['not_empty', 'empty'].includes(String(selectedNode.data?.operator ?? 'not_empty')) && (
                     <div>
-                      <Label htmlFor="node-value" className="text-xs">Valor</Label>
+                      <Label htmlFor="node-value" className="text-xs">Valor de comparação</Label>
                       <Input
                         id="node-value"
                         className="text-xs"
                         value={String(selectedNode.data?.value ?? '')}
                         onChange={(e) => updateSelected({ value: e.target.value })}
+                        placeholder="Luanda, 50000, VIP…"
                       />
                     </div>
                   )}
+
+                  {/* Lê a regra em voz alta, para não restar dúvida */}
+                  <p className="rounded border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] text-blue-900">
+                    Se <strong>{String(selectedNode.data?.field ?? '(escolha o campo)')}</strong>{' '}
+                    {OPERADOR_TEXTO[String(selectedNode.data?.operator ?? 'not_empty')] ?? ''}
+                    {!['not_empty', 'empty'].includes(String(selectedNode.data?.operator ?? 'not_empty'))
+                      && <> <strong>{String(selectedNode.data?.value ?? '…')}</strong></>}
+                    , segue pelo <strong className="text-green-700">SIM</strong>.
+                    Senão, pelo <strong className="text-red-700">NÃO</strong>.
+                  </p>
+
                   <Alert className="py-2">
                     <Info className="h-3.5 w-3.5" />
                     <AlertDescription className="text-[11px]">
-                      Ligue a bolinha verde (SIM) e a vermelha (NÃO) a blocos diferentes.
+                      Ligue a bolinha verde (SIM) e a vermelha (NÃO) a blocos
+                      diferentes. Um lado sem ligação encerra o fluxo ali.
                     </AlertDescription>
                   </Alert>
                 </>

@@ -5,6 +5,7 @@
 // em vez de encarar um quadro vazio.
 
 import type { CanvasDirection, FormField, FunnelCanvas } from "@/services/funnelApi";
+import type { BlockSchedule } from "@/components/funnel/BlockScheduleEditor";
 
 export interface FunnelTemplate {
   id: string;
@@ -30,7 +31,7 @@ const CAMPOS_BASE: FormField[] = [
 function linear(
   direction: CanvasDirection,
   passos: Array<
-    | { tipo: 'mensagem'; texto: string }
+    | { tipo: 'mensagem'; texto: string; regra?: BlockSchedule }
     | { tipo: 'espera'; quantidade: number; unidade: 'minutes' | 'hours' | 'days' }
   >,
 ): FunnelCanvas {
@@ -59,7 +60,7 @@ function linear(
       type: passo.tipo === 'mensagem' ? 'messageNode' : 'delayNode',
       position: { x: BASE_X + PASSO_X * ordem, y: BASE_Y + PASSO_Y * ordem },
       data: passo.tipo === 'mensagem'
-        ? { message: passo.texto }
+        ? { message: passo.texto, schedule: passo.regra ?? { mode: 'imediato' } }
         : { amount: passo.quantidade, unit: passo.unidade },
     });
 
@@ -70,7 +71,166 @@ function linear(
   return { nodes, edges };
 }
 
+/**
+ * Monta um fluxo que se divide num bloco de condição.
+ *
+ * Antes da condição o caminho é único; depois dela, dois braços que nunca
+ * voltam a juntar-se. É o desenho que torna a condição legível no quadro:
+ * o SIM sobe, o NÃO desce.
+ */
+function ramificado(
+  direction: CanvasDirection,
+  config: {
+    antes: Array<{ texto: string; regra?: BlockSchedule }>;
+    condicao: { field: string; operator: string; value?: string };
+    sim: Array<{ texto: string; regra?: BlockSchedule }>;
+    nao: Array<{ texto: string; regra?: BlockSchedule }>;
+  },
+): FunnelCanvas {
+  const horizontal = direction === 'LR';
+  const PASSO = horizontal ? 300 : 190;
+  const DESVIO = horizontal ? 190 : 330;
+  const BASE_X = horizontal ? 60 : 320;
+  const BASE_Y = horizontal ? 240 : 60;
+
+  const nodes: FunnelCanvas['nodes'] = [{
+    id: 'start', type: 'startNode', position: { x: BASE_X, y: BASE_Y }, data: {},
+  }];
+  const edges: FunnelCanvas['edges'] = [];
+
+  const posicao = (ordem: number, desvio: number) => horizontal
+    ? { x: BASE_X + PASSO * ordem, y: BASE_Y + desvio }
+    : { x: BASE_X + desvio, y: BASE_Y + PASSO * ordem };
+
+  let anterior = 'start';
+  let ordem = 0;
+
+  config.antes.forEach((m, i) => {
+    ordem += 1;
+    const id = `antes-${i}`;
+    nodes.push({
+      id, type: 'messageNode', position: posicao(ordem, 0),
+      data: { message: m.texto, schedule: m.regra ?? { mode: 'imediato' } },
+    });
+    edges.push({ id: `e-${anterior}-${id}`, source: anterior, target: id });
+    anterior = id;
+  });
+
+  ordem += 1;
+  nodes.push({
+    id: 'cond', type: 'conditionNode', position: posicao(ordem, 0),
+    data: {
+      field: config.condicao.field,
+      operator: config.condicao.operator,
+      value: config.condicao.value ?? '',
+    },
+  });
+  edges.push({ id: `e-${anterior}-cond`, source: anterior, target: 'cond' });
+
+  // Cada braço segue a partir da bolinha correspondente da condição
+  ([['yes', config.sim, -DESVIO], ['no', config.nao, DESVIO]] as const)
+    .forEach(([handle, mensagens, desvio]) => {
+      let anteriorBraco = 'cond';
+      mensagens.forEach((m, i) => {
+        const id = `${handle}-${i}`;
+        nodes.push({
+          id, type: 'messageNode', position: posicao(ordem + 1 + i, desvio),
+          data: { message: m.texto, schedule: m.regra ?? { mode: 'imediato' } },
+        });
+        edges.push({
+          id: `e-${anteriorBraco}-${id}`,
+          source: anteriorBraco,
+          target: id,
+          ...(anteriorBraco === 'cond' ? { sourceHandle: handle } : {}),
+        });
+        anteriorBraco = id;
+      });
+    });
+
+  return { nodes, edges };
+}
+
 export const FUNNEL_TEMPLATES: FunnelTemplate[] = [
+  {
+    id: 'cidade-ramificada',
+    name: 'Oferta por cidade',
+    description: 'Divide o fluxo: quem é de Luanda recebe entrega grátis, o resto recebe portes reduzidos.',
+    badge: '🗺️',
+    category: 'vendas',
+    fields: [
+      ...CAMPOS_BASE,
+      { key: 'cidade', label: 'Cidade', type: 'text', required: true },
+    ],
+    build: (d) => ramificado(d, {
+      antes: [
+        { texto: 'Ola {nome}! Recebemos o seu contacto. Ja vamos ver a melhor oferta para si.' },
+      ],
+      condicao: { field: 'cidade', operator: 'contains', value: 'Luanda' },
+      sim: [
+        {
+          texto: '{nome}, em Luanda a entrega e GRATIS. Encomende ate as 18h e recebe amanha.',
+          regra: { mode: 'horario', at: '09:00', weekdays: [1, 2, 3, 4, 5] },
+        },
+      ],
+      nao: [
+        {
+          texto: '{nome}, para {cidade} temos portes reduzidos esta semana. Fale connosco.',
+          regra: { mode: 'horario', at: '10:00', weekdays: [1, 2, 3, 4, 5] },
+        },
+      ],
+    }),
+  },
+  {
+    id: 'lead-qualificado',
+    name: 'Separar lead quente',
+    description: 'Quem deixou o e-mail entra na sequência longa; quem não deixou recebe só um lembrete.',
+    badge: '🔥',
+    category: 'captação',
+    fields: [
+      ...CAMPOS_BASE,
+      { key: 'email', label: 'E-mail (opcional)', type: 'email' },
+    ],
+    build: (d) => ramificado(d, {
+      antes: [
+        { texto: 'Ola {nome}, obrigado pelo seu interesse!' },
+      ],
+      condicao: { field: 'email', operator: 'not_empty' },
+      sim: [
+        { texto: '{nome}, enviamos o catalogo completo para o seu e-mail. Veja e diga-nos o que achou.' },
+        {
+          texto: '{nome}, ainda tem duvidas sobre o catalogo? Respondemos em minutos.',
+          regra: { mode: 'horario', at: '14:00', weekdays: [1, 2, 3, 4, 5] },
+        },
+      ],
+      nao: [
+        {
+          texto: '{nome}, deixe o seu e-mail e enviamos o catalogo completo com os precos.',
+          regra: { mode: 'horario', at: '11:00' },
+        },
+      ],
+    }),
+  },
+  {
+    id: 'cobranca-mensal',
+    name: 'Lembrete mensal',
+    description: 'Avisa no dia 1 e volta a avisar no dia 5 de cada mês, sempre de manhã.',
+    badge: '📅',
+    category: 'relacionamento',
+    fields: CAMPOS_BASE,
+    build: (d) => linear(d, [
+      {
+        tipo: 'mensagem',
+        texto: 'Ola {nome}! A sua mensalidade vence esta semana. Qualquer duvida, fale connosco.',
+        regra: { mode: 'dias_do_mes', at: '09:00', daysOfMonth: [1], weekdays: [] },
+      },
+      { tipo: 'espera', quantidade: 3, unidade: 'days' },
+      {
+        tipo: 'mensagem',
+        texto: '{nome}, lembrete amigavel: a sua mensalidade ainda esta em aberto.',
+        regra: { mode: 'dias_do_mes', at: '09:30', daysOfMonth: [5], weekdays: [1, 2, 3, 4, 5] },
+      },
+    ]),
+  },
   {
     id: 'boas-vindas',
     name: 'Boas-vindas',
