@@ -289,3 +289,82 @@ estão em outros grupos são preservados — o diálogo de confirmação diz qua
 perdidos antes de você confirmar.
 
 Na lista de contatos há seleção múltipla com "selecionar todos" e exclusão em massa.
+
+---
+
+## Formulário do funil: marca, etapas e rastreio
+
+### Identidade
+
+**Automações → abrir o funil → aba Formulário → Marca**
+
+- **Logo** e **banner** por upload (PNG/JPG/WebP/SVG, até 2 MB). O logo também
+  entra no centro do QR code.
+- **Layouts**: *Clássico* (banner no topo), *Dividido* (marca de um lado,
+  formulário do outro) e *Capa* (banner em tela cheia com o formulário sobreposto).
+- **Paleta**: seis prontas ou cores manuais — principal, fundo, cartão e texto,
+  mais o raio dos cantos.
+- Sem logo, o **nome da loja** vira o elemento mais forte da página.
+
+### Etapas (multi-step)
+
+**Aba Formulário → Etapas.** Sem etapas, o formulário é página única. Com etapas,
+ganha barra de progresso e validação por etapa — converte melhor quando há muitos
+campos. O botão *Dividir automaticamente* cria duas etapas a partir dos campos
+existentes.
+
+### Pixels
+
+**Aba Formulário → Rastreio.** Aceita Meta Pixel, GA4, Google Tag Manager e
+TikTok. Dispara `ViewContent` ao abrir e `Lead` na conversão — ambos renomeáveis.
+Os scripts só entram quando há id configurado.
+
+### Proteção contra abuso
+
+Formulário público é alvo fácil. Três camadas, todas no servidor:
+
+| Camada | O que faz |
+|---|---|
+| Limite por sessão e IP | Máximo de inscrições numa janela de tempo (padrão 3 em 60 min) |
+| Campo isca | Invisível na página; se vier preenchido, é robô |
+| Tempo mínimo | Envio em menos de 1,5 s é recusado |
+
+O IP é guardado em **hash**, nunca em claro. O campo isca responde "sucesso" ao
+robô de propósito, para não ensinar a contorná-lo.
+
+---
+
+## Receber leads de outra ferramenta
+
+Cada funil tem um webhook próprio: **aba Formulário → Partilhar → Receber de
+outra ferramenta**.
+
+```bash
+curl -X POST "$SUPABASE_URL/functions/v1/funnel-webhook?token=<token>"   -H "Content-Type: application/json"   -d '{"cliente":{"nome_completo":"Ana","telemovel":"923000111","mail":"ana@x.pt"}}'
+```
+
+**Não precisa de mapeamento.** O sistema procura nome, telefone e e-mail em
+qualquer formato JSON, inclusive aninhado — `nome_completo`, `telemovel`, `mail`,
+`whatsapp`, `customer_name` e variantes são reconhecidos. O telefone é
+normalizado para E.164.
+
+As variáveis do payload ficam disponíveis nas mensagens da automação, com o
+caminho completo: `{cliente.nome_completo}`, `{origem.campanha}`.
+
+Se o telefone não for encontrado, a resposta devolve as chaves recebidas para
+ajudar a ajustar a integração — e o payload fica guardado na mesma.
+
+---
+
+## Modelos de automação
+
+**Aba Automação → Modelos.** Oito modelos prontos: boas-vindas, sorteio, carrinho
+abandonado, lançamento, pós-venda, reativação, confirmação de presença e
+agendamento. Aplicar substitui o fluxo atual; os campos sugeridos só entram se o
+formulário ainda estiver no padrão.
+
+## Canvas horizontal
+
+O botão **Horizontal / Vertical** vira o fluxo e reposiciona tudo. Em horizontal
+os conectores ficam à direita e à esquerda dos blocos, em vez de em cima e em
+baixo — evita rolar a página em funis longos.

@@ -456,8 +456,24 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
           <FunnelCanvas
             canvas={funnel.canvas}
             availableVariables={variables}
+            direction={funnel.canvas_direction ?? 'TB'}
             saving={saveMutation.isPending}
-            onSave={(canvas) => saveMutation.mutate({ canvas })}
+            onSave={(canvas, direction) =>
+              saveMutation.mutate({ canvas, canvas_direction: direction })}
+            onApplyTemplate={(canvas, fields, templateName) => {
+              // O modelo traz campos sugeridos; só entram se o formulário
+              // ainda estiver no padrão, para não apagar o que o lojista montou.
+              const noPadrao = (funnel.form_fields ?? []).length <= 2;
+              saveMutation.mutate({
+                canvas,
+                ...(noPadrao ? { form_fields: fields } : {}),
+              });
+              toast.success(
+                noPadrao
+                  ? `Modelo "${templateName}" aplicado, com os campos sugeridos.`
+                  : `Modelo "${templateName}" aplicado. Os seus campos foram mantidos.`,
+              );
+            }}
           />
         </TabsContent>
 

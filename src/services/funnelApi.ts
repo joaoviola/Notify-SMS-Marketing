@@ -32,6 +32,40 @@ export interface FunnelCanvas {
   edges: CanvasEdge[];
 }
 
+export type FormLayout = 'classic' | 'split' | 'cover';
+export type CanvasDirection = 'TB' | 'LR';
+
+/** Uma etapa do formulario multi-step. */
+export interface FormStep {
+  id: string;
+  title: string;
+  description?: string;
+  /** Chaves dos campos que aparecem nesta etapa. */
+  fields: string[];
+}
+
+export interface FormTheme {
+  primary?: string;
+  background?: string;
+  surface?: string;
+  text?: string;
+  muted?: string;
+  buttonText?: string;
+  radius?: 'sharp' | 'soft' | 'round';
+}
+
+/** Pixels de rastreamento para as campanhas do lojista. */
+export interface TrackingConfig {
+  meta_pixel_id?: string;
+  ga_measurement_id?: string;
+  gtm_id?: string;
+  tiktok_pixel_id?: string;
+  /** Evento disparado ao abrir o formulario. */
+  view_event?: string;
+  /** Evento disparado na conversao. */
+  conversion_event?: string;
+}
+
 export interface Funnel {
   id: string;
   user_id: string;
@@ -44,6 +78,16 @@ export interface Funnel {
   form_description: string | null;
   form_success_message: string | null;
   form_primary_color: string | null;
+  form_logo_url: string | null;
+  form_banner_url: string | null;
+  form_layout: FormLayout;
+  form_theme: FormTheme;
+  form_steps: FormStep[];
+  tracking: TrackingConfig;
+  max_submissions_per_session: number;
+  submission_window_minutes: number;
+  webhook_token: string | null;
+  canvas_direction: CanvasDirection;
   form_fields: FormField[];
   contact_group_id: string | null;
   canvas: FunnelCanvas;
@@ -228,10 +272,16 @@ export interface PublicFunnel {
   closed: boolean;
   form_title: string;
   form_brand: string | null;
+  form_logo_url: string | null;
+  form_banner_url: string | null;
+  form_layout: FormLayout;
+  form_theme: FormTheme;
+  form_primary_color: string | null;
   form_description?: string | null;
   form_success_message?: string | null;
-  form_primary_color: string | null;
   form_fields?: FormField[];
+  form_steps?: FormStep[];
+  tracking?: TrackingConfig;
   starts_at?: string | null;
 }
 
@@ -241,12 +291,28 @@ export const getPublicFunnel = async (slug: string): Promise<PublicFunnel | null
   return (data ?? null) as unknown as PublicFunnel | null;
 };
 
+export interface SubmitOptions {
+  /** Id da sessao do navegador, usado no limite anti-abuso. */
+  sessionId?: string;
+  /** Campo isca: preenchido so por robos. */
+  website?: string;
+  /** Tempo entre abrir e enviar; preenchimento instantaneo e recusado. */
+  elapsedMs?: number;
+}
+
 export const submitFunnelForm = async (
   slug: string,
   formData: Record<string, unknown>,
+  options: SubmitOptions = {},
 ): Promise<{ success: boolean; message: string; automation_started: boolean }> => {
   const { data, error } = await supabase.functions.invoke('funnel-submit', {
-    body: { slug, data: formData },
+    body: {
+      slug,
+      data: formData,
+      session_id: options.sessionId,
+      website: options.website,
+      elapsed_ms: options.elapsedMs,
+    },
   });
 
   if (error) {
@@ -307,10 +373,16 @@ export const listFunnelContacts = async (
     return [];
   }
 
+  type ContactRow = {
+    id: string; name: string; phone: string;
+    email: string | null; created_at: string;
+    webhook_data: Record<string, unknown> | null;
+  };
+
   return (data ?? [])
-    .map((row: Record<string, any>) => row.contacts)
-    .filter(Boolean)
-    .map((c: Record<string, any>) => ({
+    .map((row) => (row as { contacts?: ContactRow }).contacts)
+    .filter((c): c is ContactRow => Boolean(c))
+    .map((c) => ({
       id: c.id,
       name: c.name,
       phone: c.phone,
@@ -348,4 +420,91 @@ export const buildContactsCsv = (
   ].map(escape).join(','));
 
   return [header.map(escape).join(','), ...rows].join(String.fromCharCode(13, 10));
+};
+
+// ---------------------------------------------------------------------------
+// Assets da marca (logo e banner)
+// ---------------------------------------------------------------------------
+
+const ASSET_BUCKET = 'funnel-assets';
+
+/**
+ * Envia uma imagem para o bucket publico. O caminho comeca pelo id do usuario
+ * porque a policy de escrita exige isso.
+ */
+export const uploadFunnelAsset = async (
+  funnelId: string,
+  kind: 'logo' | 'banner',
+  file: File,
+): Promise<string> => {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) throw new Error('Sessao expirada. Entre novamente.');
+
+  if (file.size > 2 * 1024 * 1024) {
+    throw new Error('A imagem precisa ter no maximo 2 MB.');
+  }
+
+  const extension = file.name.split('.').pop()?.toLowerCase() || 'png';
+  // Timestamp no nome evita cache antigo depois de trocar a imagem
+  const path = `${user.id}/${funnelId}/${kind}-${Date.now()}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from(ASSET_BUCKET)
+    .upload(path, file, { cacheControl: '3600', upsert: true });
+
+  if (error) throw new Error(error.message);
+
+  const { data } = supabase.storage.from(ASSET_BUCKET).getPublicUrl(path);
+  return data.publicUrl;
+};
+
+export const deleteFunnelAsset = async (publicUrl: string): Promise<void> => {
+  const marker = `/${ASSET_BUCKET}/`;
+  const index = publicUrl.indexOf(marker);
+  if (index === -1) return;
+
+  const path = publicUrl.slice(index + marker.length);
+  await supabase.storage.from(ASSET_BUCKET).remove([path]);
+};
+
+// ---------------------------------------------------------------------------
+// Webhook do funil (entrada de ferramentas externas)
+// ---------------------------------------------------------------------------
+
+export const getFunnelWebhookUrl = (token: string | null): string =>
+  token ? `${SUPABASE_URL}/functions/v1/funnel-webhook?token=${token}` : '';
+
+export interface FunnelVariable {
+  variable: string;
+  sample_value: string | null;
+  value_type: string;
+  occurrences: number;
+}
+
+/** Variaveis descobertas nos payloads que chegaram ao webhook do funil. */
+export const getFunnelVariables = async (
+  funnelId: string,
+): Promise<FunnelVariable[]> => {
+  const { data, error } = await supabase.rpc('get_funnel_variables', {
+    p_funnel_id: funnelId,
+  });
+
+  if (error) {
+    console.error('Erro ao buscar variaveis do funil:', error);
+    return [];
+  }
+  return (data ?? []) as unknown as FunnelVariable[];
+};
+
+/** Registra um payload de exemplo colado a mao, para montar as mensagens antes. */
+export const recordFunnelSamplePayload = async (
+  funnelId: string,
+  payload: Record<string, unknown>,
+): Promise<void> => {
+  const { error } = await supabase.rpc('record_funnel_payload', {
+    p_funnel_id: funnelId,
+    p_payload: payload as never,
+    p_source: 'exemplo colado no painel',
+  });
+  if (error) throw new Error(error.message);
 };

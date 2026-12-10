@@ -9,7 +9,9 @@
 //  * Tema claro fixo. O CSS do React Flow usa light-dark(), que fica preto
 //    quando o sistema do usuário está em modo escuro — destoando do resto.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
+} from "react";
 import {
   ReactFlow,
   ReactFlowProvider,
@@ -45,9 +47,16 @@ import {
 import {
   MessageSquare, Timer, GitBranch, Play, Trash2, Save, Loader2, Plus,
   Maximize2, Minimize2, Eraser, Info, X, Link2Off, Wand2,
+  MoveHorizontal, MoveVertical, LayoutTemplate,
 } from "lucide-react";
 import { toast } from "sonner";
-import type { CanvasEdge, CanvasNode, FunnelCanvas as CanvasData } from "@/services/funnelApi";
+import type {
+  CanvasDirection, CanvasEdge, CanvasNode, FormField, FunnelCanvas as CanvasData,
+} from "@/services/funnelApi";
+import { FUNNEL_TEMPLATES, relayoutCanvas } from "./funnelTemplates";
+import {
+  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
 
 // ---------------------------------------------------------------------------
 // Definição dos blocos
@@ -85,6 +94,18 @@ const NODE_META = {
 } as const;
 
 type NodeKind = keyof typeof NODE_META;
+
+/**
+ * Direção e ação de remover viajam por contexto, não dentro de node.data.
+ *
+ * Injetar um callback novo em data a cada render fazia o React Flow ver todos
+ * os blocos como alterados sem parar, reiniciando a medição: nodesInitialized
+ * nunca ficava true e, sem medidas, as ligações não eram desenhadas.
+ */
+const CanvasUiContext = createContext<{
+  direction: CanvasDirection;
+  onDeleteNode: (id: string) => void;
+}>({ direction: 'TB', onDeleteNode: () => {} });
 
 const NODE_DEFAULTS: Record<NodeKind, Record<string, unknown>> = {
   startNode: {},
@@ -147,53 +168,77 @@ const handleStyle = (color: string) => ({
   border: `2.5px solid ${color}`,
 });
 
+/** Em modo horizontal as bolinhas vão para os lados, não para cima e baixo. */
+function useHandlePositions() {
+  const { direction } = useContext(CanvasUiContext);
+  const horizontal = direction === 'LR';
+  return {
+    target: horizontal ? Position.Left : Position.Top,
+    source: horizontal ? Position.Right : Position.Bottom,
+    horizontal,
+  };
+}
+
+/** Ação de remover para o × do bloco. */
+function useDeleteNode(id: string) {
+  const { onDeleteNode } = useContext(CanvasUiContext);
+  return useCallback(() => onDeleteNode(id), [onDeleteNode, id]);
+}
+
 function StartNode({ selected }: NodeProps) {
+  const pos = useHandlePositions();
   return (
     <NodeShell kind="startNode" selected={selected}>
       <p className="text-gray-500">Inscrição no formulário</p>
-      <Handle type="source" position={Position.Bottom} style={handleStyle(NODE_META.startNode.accent)} />
+      <Handle type="source" position={pos.source} style={handleStyle(NODE_META.startNode.accent)} />
     </NodeShell>
   );
 }
 
-function MessageNode({ data, selected }: NodeProps) {
+function MessageNode({ id, data, selected }: NodeProps) {
   const message = String(data?.message ?? '');
+  const pos = useHandlePositions();
+  const onDelete = useDeleteNode(id);
   return (
-    <NodeShell kind="messageNode" selected={selected} onDelete={data?.onDelete as () => void}>
-      <Handle type="target" position={Position.Top} style={handleStyle(NODE_META.messageNode.accent)} />
+    <NodeShell kind="messageNode" selected={selected} onDelete={onDelete}>
+      <Handle type="target" position={pos.target} style={handleStyle(NODE_META.messageNode.accent)} />
       {message ? (
         <p className="line-clamp-3 leading-relaxed">{message}</p>
       ) : (
         <p className="text-amber-600 italic">clique e escreva a mensagem</p>
       )}
-      <Handle type="source" position={Position.Bottom} style={handleStyle(NODE_META.messageNode.accent)} />
+      <Handle type="source" position={pos.source} style={handleStyle(NODE_META.messageNode.accent)} />
     </NodeShell>
   );
 }
 
-function DelayNode({ data, selected }: NodeProps) {
+function DelayNode({ id, data, selected }: NodeProps) {
   const amount = Number(data?.amount ?? 1);
   const unit = String(data?.unit ?? 'hours');
   const label = unit === 'minutes' ? 'minuto' : unit === 'hours' ? 'hora' : 'dia';
+  const pos = useHandlePositions();
+  const onDelete = useDeleteNode(id);
   return (
-    <NodeShell kind="delayNode" selected={selected} onDelete={data?.onDelete as () => void}>
-      <Handle type="target" position={Position.Top} style={handleStyle(NODE_META.delayNode.accent)} />
+    <NodeShell kind="delayNode" selected={selected} onDelete={onDelete}>
+      <Handle type="target" position={pos.target} style={handleStyle(NODE_META.delayNode.accent)} />
       <p>
         Aguardar <strong>{amount} {label}{amount === 1 ? '' : 's'}</strong>
       </p>
-      <Handle type="source" position={Position.Bottom} style={handleStyle(NODE_META.delayNode.accent)} />
+      <Handle type="source" position={pos.source} style={handleStyle(NODE_META.delayNode.accent)} />
     </NodeShell>
   );
 }
 
-function ConditionNode({ data, selected }: NodeProps) {
+function ConditionNode({ id, data, selected }: NodeProps) {
   const field = String(data?.field ?? '');
   const operator = String(data?.operator ?? 'not_empty');
   const opLabel = operator === 'equals' ? 'é igual a'
     : operator === 'contains' ? 'contém' : 'está preenchido';
+  const pos = useHandlePositions();
+  const onDelete = useDeleteNode(id);
   return (
-    <NodeShell kind="conditionNode" selected={selected} onDelete={data?.onDelete as () => void}>
-      <Handle type="target" position={Position.Top} style={handleStyle(NODE_META.conditionNode.accent)} />
+    <NodeShell kind="conditionNode" selected={selected} onDelete={onDelete}>
+      <Handle type="target" position={pos.target} style={handleStyle(NODE_META.conditionNode.accent)} />
       <p className="leading-relaxed">
         <strong>{field || 'campo'}</strong> {opLabel}
         {operator !== 'not_empty' && <> <strong>{String(data?.value ?? '')}</strong></>}
@@ -203,12 +248,16 @@ function ConditionNode({ data, selected }: NodeProps) {
         <span className="text-red-500">NÃO</span>
       </div>
       <Handle
-        type="source" position={Position.Bottom} id="yes"
-        style={{ ...handleStyle('#16a34a'), left: '28%' }}
+        type="source" position={pos.source} id="yes"
+        style={pos.horizontal
+          ? { ...handleStyle('#16a34a'), top: '35%' }
+          : { ...handleStyle('#16a34a'), left: '28%' }}
       />
       <Handle
-        type="source" position={Position.Bottom} id="no"
-        style={{ ...handleStyle('#ef4444'), left: '72%' }}
+        type="source" position={pos.source} id="no"
+        style={pos.horizontal
+          ? { ...handleStyle('#ef4444'), top: '70%' }
+          : { ...handleStyle('#ef4444'), left: '72%' }}
       />
     </NodeShell>
   );
@@ -234,11 +283,17 @@ const defaultEdgeOptions = {
 interface FunnelCanvasProps {
   canvas: CanvasData;
   availableVariables: string[];
-  onSave: (canvas: CanvasData) => void;
+  direction: CanvasDirection;
+  onSave: (canvas: CanvasData, direction: CanvasDirection) => void;
+  /** Aplica um modelo pronto, trazendo também os campos sugeridos. */
+  onApplyTemplate?: (canvas: CanvasData, fields: FormField[], templateName: string) => void;
   saving?: boolean;
 }
 
-function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: FunnelCanvasProps) {
+function FunnelCanvasInner({
+  canvas, availableVariables, direction: initialDirection,
+  onSave, onApplyTemplate, saving,
+}: FunnelCanvasProps) {
   const { screenToFlowPosition, fitView } = useReactFlow();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(
@@ -251,6 +306,8 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
   const [expanded, setExpanded] = useState(false);
   const [confirmClear, setConfirmClear] = useState(false);
   const [dirty, setDirty] = useState(false);
+  const [direction, setDirection] = useState<CanvasDirection>(initialDirection ?? 'TB');
+  const [templatesOpen, setTemplatesOpen] = useState(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
   const markDirty = () => setDirty(true);
@@ -276,13 +333,11 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
   }, [setNodes, setEdges]);
 
   // Injeta o callback de remoção nos dados de cada bloco, para o × funcionar
-  const nodesWithHandlers = useMemo(
-    () => nodes.map((n) => (
-      n.type === 'startNode'
-        ? n
-        : { ...n, data: { ...n.data, onDelete: () => removeNode(n.id) } }
-    )),
-    [nodes, removeNode],
+  // Valor do contexto memoizado: muda só quando a direção muda, mantendo
+  // a identidade dos nós estável para o React Flow conseguir medi-los.
+  const canvasUi = useMemo(
+    () => ({ direction, onDeleteNode: removeNode }),
+    [direction, removeNode],
   );
 
   const onConnect = useCallback((connection: Connection) => {
@@ -302,9 +357,12 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
 
     setNodes((nds) => {
       const anchor = nds.find((n) => n.id === selectedId) ?? nds[nds.length - 1];
+      const deslocamento = direction === 'LR'
+        ? { x: 300, y: 0 }
+        : { x: 0, y: 170 };
       const position = anchor
-        ? { x: anchor.position.x, y: anchor.position.y + 170 }
-        : { x: 280, y: 60 };
+        ? { x: anchor.position.x + deslocamento.x, y: anchor.position.y + deslocamento.y }
+        : (direction === 'LR' ? { x: 60, y: 180 } : { x: 280, y: 60 });
 
       return [...nds, { id, type: kind, position, data: { ...NODE_DEFAULTS[kind] } } as Node];
     });
@@ -325,7 +383,7 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
     setSelectedId(id);
     markDirty();
     setTimeout(() => fitView({ duration: 300, padding: 0.2 }), 60);
-  }, [selectedId, nodes, setNodes, setEdges, fitView]);
+  }, [selectedId, nodes, setNodes, setEdges, fitView, direction]);
 
   // Arrastar da paleta continua disponível para quem prefere
   const onDrop = useCallback((event: React.DragEvent) => {
@@ -385,9 +443,38 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
     });
   };
 
+  /** Troca entre vertical e horizontal, reposicionando o fluxo inteiro. */
+  const toggleDirection = () => {
+    const next: CanvasDirection = direction === 'TB' ? 'LR' : 'TB';
+    const relaid = relayoutCanvas(
+      { nodes: nodes as unknown as CanvasNode[], edges: edges as unknown as CanvasEdge[] },
+      next,
+    );
+    setDirection(next);
+    setNodes(relaid.nodes as unknown as Node[]);
+    markDirty();
+    setTimeout(() => fitView({ duration: 300, padding: 0.2 }), 80);
+    toast.success(next === 'LR' ? 'Fluxo na horizontal.' : 'Fluxo na vertical.');
+  };
+
+  const applyTemplate = (templateId: string) => {
+    const template = FUNNEL_TEMPLATES.find((t) => t.id === templateId);
+    if (!template) return;
+
+    const built = template.build(direction);
+    setNodes(built.nodes as unknown as Node[]);
+    setEdges(built.edges as unknown as Edge[]);
+    setSelectedId(null);
+    setTemplatesOpen(false);
+    markDirty();
+    onApplyTemplate?.(built, template.fields, template.name);
+    setTimeout(() => fitView({ duration: 300, padding: 0.2 }), 80);
+  };
+
   const clearCanvas = () => {
     const start = nodes.find((n) => n.type === 'startNode');
-    setNodes(start ? [{ ...start, position: { x: 280, y: 60 } }] : []);
+    const origem = direction === 'LR' ? { x: 60, y: 180 } : { x: 280, y: 60 };
+    setNodes(start ? [{ ...start, position: origem }] : []);
     setEdges([]);
     setSelectedId(null);
     setConfirmClear(false);
@@ -421,16 +508,13 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
       );
     }
 
-    // Remove o callback antes de persistir: é função, não dado
-    const clean = nodes.map((n) => {
-      const { onDelete, ...data } = n.data as Record<string, unknown>;
-      return { ...n, data };
-    });
-
-    onSave({
-      nodes: clean as unknown as CanvasNode[],
-      edges: edges as unknown as CanvasEdge[],
-    });
+    onSave(
+      {
+        nodes: nodes as unknown as CanvasNode[],
+        edges: edges as unknown as CanvasEdge[],
+      },
+      direction,
+    );
     setDirty(false);
   };
 
@@ -477,6 +561,22 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
               alterações não salvas
             </Badge>
           )}
+          <Button type="button" variant="outline" size="sm" onClick={() => setTemplatesOpen(true)}>
+            <LayoutTemplate className="h-4 w-4 mr-1" />
+            Modelos
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={toggleDirection}
+            title={direction === 'TB' ? 'Mudar para horizontal' : 'Mudar para vertical'}
+          >
+            {direction === 'TB'
+              ? <MoveHorizontal className="h-4 w-4 mr-1" />
+              : <MoveVertical className="h-4 w-4 mr-1" />}
+            {direction === 'TB' ? 'Horizontal' : 'Vertical'}
+          </Button>
           <Button type="button" variant="ghost" size="sm" onClick={() => setConfirmClear(true)}>
             <Eraser className="h-4 w-4 mr-1" />
             Limpar
@@ -496,11 +596,16 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
         <Alert>
           <Wand2 className="h-4 w-4" />
           <AlertTitle>Monte a sequência</AlertTitle>
-          <AlertDescription>
-            Clique em <strong>Mensagem</strong> acima para adicionar o primeiro SMS — ele
-            já entra ligado ao bloco de entrada. Depois use <strong>Espera</strong> para dar
-            intervalo entre as mensagens. Selecione um bloco para escrever o texto no painel
-            à direita.
+          <AlertDescription className="space-y-2">
+            <p>
+              Comece por um <strong>Modelo</strong> pronto, ou clique em{' '}
+              <strong>Mensagem</strong> para montar do zero — o bloco já entra ligado ao
+              anterior. Selecione um bloco para escrever o texto no painel à direita.
+            </p>
+            <Button type="button" size="sm" variant="outline" onClick={() => setTemplatesOpen(true)}>
+              <LayoutTemplate className="h-4 w-4 mr-1.5" />
+              Ver modelos prontos
+            </Button>
           </AlertDescription>
         </Alert>
       )}
@@ -515,8 +620,9 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
           onDragOver={(e) => { e.preventDefault(); e.dataTransfer.dropEffect = 'move'; }}
           onDrop={onDrop}
         >
+          <CanvasUiContext.Provider value={canvasUi}>
           <ReactFlow
-            nodes={nodesWithHandlers}
+            nodes={nodes}
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}
@@ -548,6 +654,7 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
               maskColor="rgba(241,245,249,0.7)"
             />
           </ReactFlow>
+          </CanvasUiContext.Provider>
         </div>
 
         {/* Inspetor */}
@@ -767,6 +874,48 @@ function FunnelCanvasInner({ canvas, availableVariables, onSave, saving }: Funne
           </Card>
         )}
       </div>
+
+      <Dialog open={templatesOpen} onOpenChange={setTemplatesOpen}>
+        <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Modelos de automação</DialogTitle>
+            <DialogDescription>
+              Aplique um modelo e ajuste os textos. Substitui o fluxo atual.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {FUNNEL_TEMPLATES.map((template) => {
+              const preview = template.build('TB');
+              const mensagens = preview.nodes.filter((n) => n.type === 'messageNode').length;
+              const esperas = preview.nodes.filter((n) => n.type === 'delayNode').length;
+              return (
+                <button
+                  key={template.id}
+                  type="button"
+                  onClick={() => applyTemplate(template.id)}
+                  className="text-left p-4 rounded-xl border-2 border-gray-200 hover:border-blue-500 hover:bg-blue-50/40 transition-all"
+                >
+                  <div className="flex items-start gap-3">
+                    <span className="text-2xl leading-none">{template.badge}</span>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <p className="font-semibold text-sm">{template.name}</p>
+                        <Badge variant="secondary" className="text-[10px]">
+                          {template.category}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-gray-600 mt-0.5">{template.description}</p>
+                      <p className="text-[11px] text-gray-400 mt-1.5">
+                        {mensagens} mensagem(ns) · {esperas} espera(s)
+                      </p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={confirmClear} onOpenChange={setConfirmClear}>
         <AlertDialogContent>
