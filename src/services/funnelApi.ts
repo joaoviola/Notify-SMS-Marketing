@@ -1,6 +1,7 @@
 // Funis de automação: CRUD, formulário público, execuções e estatísticas.
 
 import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/integrations/supabase/session";
 
 export type FunnelStatus = 'draft' | 'active' | 'paused' | 'archived';
 
@@ -447,7 +448,7 @@ export const uploadFunnelAsset = async (
   kind: 'logo' | 'banner',
   file: File,
 ): Promise<string> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) throw new Error('Sessão expirada. Entre novamente.');
 
   if (file.size > 2 * 1024 * 1024) {

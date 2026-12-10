@@ -3,6 +3,7 @@
 // configuracoes globais e visao geral dos tenants.
 
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/integrations/supabase/session";
 
 // ---------------------------------------------------------------------------
 // Palavras bloqueadas
@@ -49,7 +50,7 @@ export const getBlockedKeywords = async (): Promise<BlockedKeyword[]> => {
 export const createBlockedKeyword = async (
   input: BlockedKeywordInput,
 ): Promise<BlockedKeyword> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   const { data, error } = await supabase
     .from('blocked_keywords')
@@ -108,7 +109,7 @@ export const bulkCreateBlockedKeywords = async (
   keywords: string[],
   options: { match_type: KeywordMatchType; severity: KeywordSeverity; category?: string },
 ): Promise<number> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   const rows = keywords
     .map((k) => k.trim())
@@ -231,7 +232,7 @@ export const getSystemSettings = async (): Promise<SystemSettings> => {
 export const updateSystemSettings = async (
   updates: Partial<SystemSettings>,
 ): Promise<SystemSettings> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   const { data, error } = await supabase
     .from('system_settings')
@@ -358,7 +359,7 @@ export const cancelDataDeletion = async (): Promise<void> => {
 
 /** Pedido em aberto do proprio usuario, se houver. */
 export const getMyDeletionRequest = async (): Promise<DeletionRequest | null> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return null;
 
   const { data, error } = await supabase

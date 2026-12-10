@@ -201,10 +201,10 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
   const noSenders = !sendersLoading && approvedSenders.length === 0;
 
   return (
-    <Card className="border-purple-200 shadow-lg">
-      <CardHeader className="bg-gradient-to-r from-purple-50 to-purple-100">
-        <CardTitle className="flex items-center gap-2 text-purple-800">
-          <Bell className="h-5 w-5" />
+    <Card className="shadow-lg">
+      <CardHeader className="border-b bg-gray-50">
+        <CardTitle className="flex items-center gap-2">
+          <Bell className="h-5 w-5 marca-cor" />
           Criar Nova Notificação
         </CardTitle>
       </CardHeader>
@@ -372,7 +372,7 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
             <Button
               type="submit"
               disabled={submitMutation.isPending || blockedWords.length > 0 || noSenders}
-              className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700"
+              className="marca-botao"
             >
               {submitMutation.isPending ? (
                 <>

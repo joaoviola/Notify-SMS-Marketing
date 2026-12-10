@@ -5,6 +5,7 @@
 // super admin, em Configurações.
 
 import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/integrations/supabase/session";
 
 // ---------------------------------------------------------------------------
 // Planos
@@ -129,7 +130,7 @@ export const requestLicense = async (input: {
 };
 
 export const getMyLicenseRequests = async (): Promise<LicenseRequest[]> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return [];
 
   const { data, error } = await supabase
@@ -235,7 +236,7 @@ export const PERMISSION_GROUPS: Array<{
 ];
 
 export const getMyPermissions = async (): Promise<string[]> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return [];
 
   const { data, error } = await supabase.rpc('effective_permissions', {
@@ -340,12 +341,21 @@ export interface SupportTicket {
   owner_email: string | null;
   message_count: number;
   is_mine: boolean;
+  /** Quem da equipe está com o caso. */
+  assigned_to: string | null;
+  assigned_name: string | null;
+  assigned_to_me: boolean;
+  /** Prévia da última mensagem, para a lista lateral. */
+  last_message: string | null;
 }
 
 export interface SupportMessage {
   id: string;
   ticket_id: string;
   author_id: string;
+  /** Nome de quem escreveu — o cliente precisa saber com quem falou. */
+  author_name: string;
+  author_role: string;
   body: string;
   is_staff: boolean;
   created_at: string;
@@ -361,17 +371,30 @@ export const listTickets = async (): Promise<SupportTicket[]> => {
 };
 
 export const listTicketMessages = async (ticketId: string): Promise<SupportMessage[]> => {
-  const { data, error } = await supabase
-    .from('support_messages')
-    .select('*')
-    .eq('ticket_id', ticketId)
-    .order('created_at', { ascending: true });
+  const { data, error } = await supabase.rpc('list_ticket_messages', {
+    p_ticket_id: ticketId,
+  });
 
   if (error) {
     console.error('Erro ao carregar mensagens:', error);
     return [];
   }
-  return (data ?? []) as SupportMessage[];
+  return (data ?? []) as unknown as SupportMessage[];
+};
+
+/**
+ * Passa o caso para alguém da equipe. Pegar para si é livre; transferir
+ * para outra pessoa é do super admin.
+ */
+export const assignTicket = async (
+  ticketId: string,
+  assigneeId: string | null,
+): Promise<void> => {
+  const { error } = await supabase.rpc('assign_support_ticket', {
+    p_ticket_id: ticketId,
+    p_assignee_id: assigneeId,
+  });
+  if (error) throw new Error(error.message);
 };
 
 export const openTicket = async (input: {
@@ -500,7 +523,7 @@ export const updateBrandSettings = async (
  * cuja policy exige que o caminho comece pelo id do usuario.
  */
 export const uploadBrandAsset = async (file: File): Promise<string> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) throw new Error('Sessão expirada. Entre novamente.');
 
   if (file.size > 2 * 1024 * 1024) {

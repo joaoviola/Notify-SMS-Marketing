@@ -395,7 +395,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <LayoutTemplate className="h-4 w-4 text-purple-600" />
+                  <LayoutTemplate className="h-4 w-4 marca-cor" />
                   Layout e textos
                 </CardTitle>
               </CardHeader>
@@ -471,7 +471,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Palette className="h-4 w-4 text-pink-600" />
+                  <Palette className="h-4 w-4 marca-cor" />
                   Cores
                 </CardTitle>
               </CardHeader>
@@ -655,7 +655,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center justify-between">
                   <span className="flex items-center gap-2">
-                    <Layers className="h-4 w-4 text-indigo-600" />
+                    <Layers className="h-4 w-4 marca-cor" />
                     Etapas
                   </span>
                   <div className="flex gap-2">
@@ -881,7 +881,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
-                <QrCode className="h-4 w-4 text-purple-600" />
+                <QrCode className="h-4 w-4 marca-cor" />
                 QR code
               </CardTitle>
               <CardDescription>

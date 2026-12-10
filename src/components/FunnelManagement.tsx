@@ -137,7 +137,7 @@ function FunnelList({ onOpen }: { onOpen: (id: string) => void }) {
           </Button>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+            className="marca-botao"
           >
             <Plus className="h-4 w-4 mr-2" />
             Novo funil

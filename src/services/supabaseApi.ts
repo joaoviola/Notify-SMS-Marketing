@@ -1,7 +1,8 @@
 
 import { createClient } from '@supabase/supabase-js';
 import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from "@/integrations/supabase/client";
-import type { Database } from '@/integrations/supabase/types';
+import { getSessionUser } from "@/integrations/supabase/session";
+import type { Database, Json } from '@/integrations/supabase/types';
 
 export interface UserProfile {
   id: string;
@@ -26,7 +27,7 @@ export interface Contact {
   name: string;
   phone: string;
   email?: string;
-  webhook_data?: Record<string, unknown>;
+  webhook_data?: Json;
   webhook_event_type?: string;
   created_at: string;
   updated_at: string;
@@ -93,7 +94,7 @@ export interface CreditLog {
 // Profile functions
 export const getUserProfile = async (): Promise<UserProfile | null> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return null;
 
     const { data, error } = await supabase
@@ -114,7 +115,7 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
 };
 
 export const updateUserProfile = async (profile: Partial<UserProfile>): Promise<UserProfile> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) throw new Error('Sessão expirada. Entre novamente.');
 
   // Campos controlados por RPC/trigger nao podem ir no update direto
@@ -199,7 +200,7 @@ export const updateUserStatus = async (userId: string, isActive: boolean): Promi
 // Role checking functions - usando a nova função check_user_role
 export const isAdmin = async (): Promise<boolean> => {
   try {
-    const { data: user } = await supabase.auth.getUser();
+    const user = { user: await getSessionUser() };
     if (!user.user) return false;
 
     const { data: isAdminResult } = await supabase.rpc('check_user_role', {
@@ -221,7 +222,7 @@ export const isAdmin = async (): Promise<boolean> => {
 
 export const isSuperAdmin = async (): Promise<boolean> => {
   try {
-    const { data: user } = await supabase.auth.getUser();
+    const user = { user: await getSessionUser() };
     if (!user.user) return false;
 
     const { data: result } = await supabase.rpc('check_user_role', {
@@ -274,7 +275,7 @@ export const updateSMSMessage = async (messageId: string, updates: Partial<SMSMe
 
 export const getScheduledMessages = async (): Promise<SMSMessage[]> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -298,7 +299,7 @@ export const getScheduledMessages = async (): Promise<SMSMessage[]> => {
 // Contacts functions
 export const getContacts = async (): Promise<Contact[]> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -320,7 +321,7 @@ export const getContacts = async (): Promise<Contact[]> => {
 
 export const createContact = async (contact: Omit<Contact, 'id' | 'user_id' | 'created_at' | 'updated_at'>): Promise<Contact | null> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return null;
 
     const { data, error } = await supabase
@@ -379,7 +380,7 @@ export const deleteContact = async (contactId: string): Promise<boolean> => {
 // Contact Groups functions
 export const getContactGroups = async (): Promise<ContactGroup[]> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -401,7 +402,7 @@ export const getContactGroups = async (): Promise<ContactGroup[]> => {
 
 export const createContactGroup = async (group: Omit<ContactGroup, 'id' | 'user_id' | 'created_at' | 'updated_at'>): Promise<ContactGroup | null> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return null;
 
     const { data, error } = await supabase
@@ -514,7 +515,7 @@ export const removeContactFromGroup = async (contactId: string, groupId: string)
 // Notifications functions
 export const getNotifications = async (): Promise<Notification[]> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -536,7 +537,7 @@ export const getNotifications = async (): Promise<Notification[]> => {
 
 export const createNotification = async (notification: Omit<Notification, 'id' | 'user_id' | 'created_at' | 'updated_at'>): Promise<Notification | null> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return null;
 
     const { data, error } = await supabase
@@ -594,7 +595,7 @@ export const updateNotification = async (notificationId: string, updates: Partia
 
 export const getScheduledNotifications = async (): Promise<Notification[]> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -618,7 +619,7 @@ export const getScheduledNotifications = async (): Promise<Notification[]> => {
 // Credit Logs functions
 export const getCreditLogs = async (): Promise<CreditLog[]> => {
   try {
-    const { data: { user } } = await supabase.auth.getUser();
+    const user = await getSessionUser();
     if (!user) return [];
 
     const { data, error } = await supabase
@@ -658,7 +659,7 @@ export interface MessageFilters {
 export const getSMSMessagesFiltered = async (
   filters: MessageFilters = {},
 ): Promise<{ data: SMSMessage[]; count: number }> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return { data: [], count: 0 };
 
   const page = filters.page ?? 0;
@@ -716,7 +717,7 @@ const EMPTY_STATS: MessageStats = {
 };
 
 export const getMessageStats = async (days?: number): Promise<MessageStats> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return EMPTY_STATS;
 
   let query = supabase

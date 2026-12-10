@@ -33,7 +33,7 @@ export function CreateSuperAdminForm({ onSubmit, isLoading }: CreateSuperAdminFo
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-purple-50 p-4">
       <Card className="w-full max-w-md shadow-2xl border-0">
         <CardHeader className="text-center pb-6">
-          <div className="mx-auto bg-gradient-to-r from-blue-500 to-purple-500 p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
+          <div className="mx-auto marca-degrade p-3 rounded-full w-16 h-16 flex items-center justify-center mb-4">
             <Shield className="h-8 w-8 text-white" />
           </div>
           <CardTitle className="text-2xl font-bold text-gray-900">
@@ -111,7 +111,7 @@ export function CreateSuperAdminForm({ onSubmit, isLoading }: CreateSuperAdminFo
 
             <Button 
               type="submit" 
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+              className="w-full marca-botao"
               disabled={isLoading}
             >
               {isLoading ? (

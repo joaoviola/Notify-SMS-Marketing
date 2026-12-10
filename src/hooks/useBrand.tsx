@@ -59,6 +59,14 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     }
   }, [brand.brand_name, brand.brand_slogan]);
 
+  // As cores da marca alimentam as classes .marca-* do index.css, para o
+  // painel inteiro usar a mesma identidade da tela de login.
+  useEffect(() => {
+    const raiz = document.documentElement.style;
+    raiz.setProperty('--marca-primaria', brand.brand_primary_color || '#2563eb');
+    raiz.setProperty('--marca-acento', brand.brand_accent_color || '#7c3aed');
+  }, [brand.brand_primary_color, brand.brand_accent_color]);
+
   const value = useMemo<BrandContextValue>(() => ({
     brand,
     permissions,

@@ -134,7 +134,7 @@ export function UserManagement() {
           </Button>
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600">
+              <Button className="marca-botao">
                 <UserPlus className="h-4 w-4 mr-2" />
                 Criar Usuário
               </Button>
@@ -215,7 +215,7 @@ export function UserManagement() {
                 </div>
                 <Button
                   type="submit"
-                  className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+                  className="w-full marca-botao"
                   disabled={createMutation.isPending}
                 >
                   {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}

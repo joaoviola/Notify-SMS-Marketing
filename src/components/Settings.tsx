@@ -25,7 +25,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { getBrandSettings, updateBrandSettings } from "@/services/platformApi";
 import { uploadBrandAsset } from "@/services/platformApi";
-import { SUPABASE_URL } from "@/integrations/supabase/client";
+import { supabase, SUPABASE_URL } from "@/integrations/supabase/client";
 
 interface TwilioFormState {
   account_sid: string;
@@ -189,7 +189,7 @@ function TwilioCard({ scope, title, description }: {
             <Button
               onClick={handleSave}
               disabled={saveMutation.isPending}
-              className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+              className="w-full marca-botao"
             >
               {saveMutation.isPending
                 ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -248,7 +248,7 @@ function SystemSettingsCard() {
     <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-purple-600" />
+          <ShieldCheck className="h-5 w-5 marca-cor" />
           Politicas Globais do Sistema
         </CardTitle>
         <CardDescription>
@@ -403,7 +403,7 @@ function PrivacyCard() {
     <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ScrollText className="h-5 w-5 text-purple-600" />
+          <ScrollText className="h-5 w-5 marca-cor" />
           Privacidade e dados (LGPD)
         </CardTitle>
         <CardDescription>
@@ -632,7 +632,7 @@ function BrandingCard() {
     <Card className="border-slate-200 shadow-none">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <Palette className="h-4 w-4 text-pink-600" />
+          <Palette className="h-4 w-4 marca-cor" />
           Marca do sistema
         </CardTitle>
         <CardDescription>
@@ -911,7 +911,7 @@ export function Settings() {
               <Button
                 onClick={() => saveProfileMutation.mutate()}
                 disabled={saveProfileMutation.isPending}
-                className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+                className="w-full marca-botao"
               >
                 {saveProfileMutation.isPending
                   ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />

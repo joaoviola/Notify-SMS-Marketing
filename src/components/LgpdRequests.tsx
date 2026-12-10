@@ -142,7 +142,7 @@ export function LgpdRequests() {
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <ScrollText className="h-5 w-5 text-purple-600" />
+            <ScrollText className="h-5 w-5 marca-cor" />
             Pedidos ({requests.length})
           </CardTitle>
           <CardDescription>

@@ -332,7 +332,7 @@ export function WebhookTemplates() {
           <h1 className="text-3xl font-bold text-gray-900">Templates de Webhook</h1>
           <p className="text-gray-600 mt-1">Configure notificações automáticas via webhook com grupos dinâmicos</p>
         </div>
-        <Button onClick={handleCreate} className="bg-gradient-to-r from-blue-500 to-purple-500">
+        <Button onClick={handleCreate} className="marca-botao">
           <Plus className="h-4 w-4 mr-2" />
           Novo Template
         </Button>

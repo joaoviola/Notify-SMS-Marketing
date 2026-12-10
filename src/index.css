@@ -158,3 +158,46 @@
 @media (prefers-reduced-motion: reduce) {
   .funnel-step { animation: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Identidade da marca
+   As variaveis sao preenchidas em tempo de execucao pelo BrandProvider, a
+   partir do que o super admin define em Configuracoes -> Marca. O fallback
+   e o azul do produto.
+   --------------------------------------------------------------------------- */
+:root {
+  --marca-primaria: #2563eb;
+  --marca-acento: #7c3aed;
+  --marca-texto: #ffffff;
+}
+
+/* Superficie com o degrade da marca: a mesma do painel de login */
+.marca-degrade {
+  background-image: linear-gradient(135deg, var(--marca-primaria), var(--marca-acento));
+}
+
+/* Botao de acao principal */
+.marca-botao {
+  background-color: var(--marca-primaria) !important;
+  color: var(--marca-texto) !important;
+  transition: filter 150ms ease;
+}
+.marca-botao:hover:not(:disabled) { filter: brightness(1.08); }
+.marca-botao:disabled { opacity: 0.6; }
+
+/* Icone ou detalhe que acompanha a cor da marca */
+.marca-cor { color: var(--marca-primaria); }
+
+/* Texto em degrade, para o nome da marca */
+.marca-texto-degrade {
+  background-image: linear-gradient(90deg, var(--marca-primaria), var(--marca-acento));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent !important;
+}
+
+/* Superfície com o degrade da marca e texto por cima dele */
+.marca-degrade-solida {
+  background-image: linear-gradient(135deg, var(--marca-primaria), var(--marca-acento));
+  color: var(--marca-texto) !important;
+}

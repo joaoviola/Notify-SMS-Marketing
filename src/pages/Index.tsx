@@ -84,7 +84,7 @@ const Index = () => {
       case "support":
         return <Support />;
       case "support-admin":
-        return <Support canReply />;
+        return <Support />;
       case "senders":
         return <SenderManagement />;
       case "contacts":

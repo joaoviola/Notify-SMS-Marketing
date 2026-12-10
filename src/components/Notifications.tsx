@@ -31,7 +31,7 @@ export function Notifications() {
           <h1 className="text-3xl font-bold text-gray-900">Notificações</h1>
           <p className="text-gray-600 mt-1">Crie e gerencie notificações curtas e diretas</p>
         </div>
-        <Button onClick={() => setIsCreating(true)} className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700">
+        <Button onClick={() => setIsCreating(true)} className="marca-botao">
           <Plus className="h-4 w-4 mr-2" />
           Nova Notificação
         </Button>

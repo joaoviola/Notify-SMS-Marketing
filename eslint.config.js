@@ -5,7 +5,12 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist"] },
+  {
+    // As Edge Functions rodam em Deno, com outro runtime e outros globais:
+    // o lint do app não se aplica a elas. tailwind.config usa require() por
+    // exigência dos plugins do Tailwind.
+    ignores: ["dist", "supabase/functions/**", "tailwind.config.ts"],
+  },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],

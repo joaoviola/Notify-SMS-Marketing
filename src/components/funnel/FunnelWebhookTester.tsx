@@ -117,7 +117,7 @@ export function FunnelWebhookTester({ funnel }: FunnelWebhookTesterProps) {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
-            <Webhook className="h-4 w-4 text-purple-600" />
+            <Webhook className="h-4 w-4 marca-cor" />
             Endereço do webhook
           </CardTitle>
           <CardDescription>

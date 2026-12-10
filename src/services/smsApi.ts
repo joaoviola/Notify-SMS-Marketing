@@ -5,6 +5,7 @@
 // (palavras bloqueadas, remetente aprovado, creditos).
 
 import { supabase } from '@/integrations/supabase/client';
+import { getSessionUser } from "@/integrations/supabase/session";
 
 export interface SendSMSPayload {
   message: string;
@@ -163,7 +164,7 @@ export interface AdminSenderRow {
 }
 
 export const getMySenders = async (): Promise<UserSender[]> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
   if (!user) return [];
 
   const { data, error } = await supabase

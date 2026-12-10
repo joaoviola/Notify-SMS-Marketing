@@ -166,7 +166,7 @@ export function MessagesList() {
           <Card className="border-0 shadow-lg">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <BarChart3 className="h-5 w-5 text-purple-600" />
+                <BarChart3 className="h-5 w-5 marca-cor" />
                 Distribuicao por Status
               </CardTitle>
             </CardHeader>

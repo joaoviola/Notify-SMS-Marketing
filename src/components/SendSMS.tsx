@@ -462,7 +462,7 @@ export function SendSMS() {
               <Button
                 onClick={handleSend}
                 disabled={!canSend}
-                className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white shadow-lg hover:shadow-xl transition-all duration-300"
+                className="w-full marca-botao shadow-lg hover:shadow-xl transition-all duration-300"
                 size="lg"
               >
                 {sendMutation.isPending ? (

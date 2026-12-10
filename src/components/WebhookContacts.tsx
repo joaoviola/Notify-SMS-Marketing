@@ -151,7 +151,7 @@ export function WebhookContacts() {
                   <CardHeader>
                     <div className="flex items-center justify-between">
                       <CardTitle className="flex items-center gap-3">
-                        <div className="p-2 rounded-lg bg-gradient-to-r from-blue-500 to-purple-500">
+                        <div className="p-2 rounded-lg marca-degrade-solida">
                           <User className="h-5 w-5 text-white" />
                         </div>
                         <div>

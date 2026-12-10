@@ -535,7 +535,7 @@ export function ContactsManagement() {
               <CardHeader>
                 <div className="flex items-center justify-between">
                   <CardTitle className="flex items-center gap-2">
-                    <Group className="h-5 w-5 text-purple-600" />
+                    <Group className="h-5 w-5 marca-cor" />
                     Grupos ({groups.length})
                   </CardTitle>
                   <Dialog open={showGroupDialog} onOpenChange={setShowGroupDialog}>

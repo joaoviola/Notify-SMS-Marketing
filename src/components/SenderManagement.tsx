@@ -159,7 +159,7 @@ function UserSenderView() {
               requestMutation.mutate();
             }}
             disabled={requestMutation.isPending}
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+            className="w-full marca-botao"
           >
             {requestMutation.isPending
               ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
@@ -360,7 +360,7 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
         </Alert>
         <Button
           onClick={() => setCreateOpen(true)}
-          className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600"
+          className="marca-botao"
         >
           <Plus className="h-4 w-4 mr-2" />
           Criar e atribuir remetente
@@ -395,7 +395,7 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
         <CardHeader>
           <CardTitle className="flex items-center justify-between gap-4 flex-wrap">
             <span className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-purple-600" />
+              <ShieldCheck className="h-5 w-5 marca-cor" />
               Remetentes do sistema
             </span>
             <div className="flex items-center gap-2">

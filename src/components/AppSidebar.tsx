@@ -103,7 +103,7 @@ export function AppSidebar({
                 tooltip={item.title}
                 className={`w-full justify-start gap-3 rounded-lg px-3 py-2 transition-all ${
                   activeSection === item.id
-                    ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-md hover:from-blue-500 hover:to-purple-500 hover:text-white"
+                    ? "marca-degrade-solida shadow-md"
                     : "text-gray-700 hover:bg-blue-50"
                 }`}
               >
@@ -132,12 +132,12 @@ export function AppSidebar({
               className="h-9 w-9 shrink-0 rounded-xl object-contain"
             />
           ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-purple-600">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl marca-degrade-solida">
               <MessageSquare className="h-[18px] w-[18px] text-white" />
             </div>
           )}
           <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
-            <h2 className="truncate bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-base font-bold text-transparent">
+            <h2 className="truncate marca-texto-degrade text-base font-bold">
               {brandName}
             </h2>
             <p className="truncate text-[11px] text-muted-foreground">{brandSlogan}</p>

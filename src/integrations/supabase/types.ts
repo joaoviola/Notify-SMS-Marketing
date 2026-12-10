@@ -588,6 +588,16 @@ isOneToOne: false
               "created_at": string,"id": string,"is_default": boolean,"is_system_default": boolean,"justification": string,"owner_company": string,"owner_name": string,"owner_type": Database["public"]['Enums']["user_type"],"phone_number": string,"review_notes": string,"reviewed_at": string,"sender_name": string,"status": string,"user_id": string
             }[]
                            },
+"admin_list_staff":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "company_name": string,"created_at": string,"full_name": string,"is_active": boolean,"open_tickets": number,"permissions": (string)[],"phone": string,"staff_role": string,"user_id": string,"user_type": Database["public"]['Enums']["user_type"]
+            }[]
+                           },
+"admin_list_staff_candidates":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "company_name": string,"created_at": string,"full_name": string,"user_id": string
+            }[]
+                           },
 "admin_list_tenants":
 { Args: Record<PropertyKey, never>; Returns: {
               "approved_senders": number,"company_name": string,"created_at": string,"credit_balance": number,"full_name": string,"is_active": boolean,"messages_sent": number,"pending_senders": number,"phone": string,"user_id": string,"user_type": Database["public"]['Enums']["user_type"]
@@ -681,6 +691,9 @@ isOneToOne: false
       } },
 "admin_set_system_default_sender":
 { Args: { "p_enabled"?: boolean,"p_sender_id": string }; Returns: boolean
+                           },
+"assign_support_ticket":
+{ Args: { "p_assignee_id": string,"p_ticket_id": string }; Returns: undefined
                            },
 "cancel_data_deletion":
 { Args: Record<PropertyKey, never>; Returns: boolean
@@ -818,7 +831,12 @@ isOneToOne: false
                            },
 "list_support_tickets":
 { Args: Record<PropertyKey, never>; Returns: {
-              "category": string,"created_at": string,"id": string,"is_mine": boolean,"last_reply_at": string,"message_count": number,"owner_company": string,"owner_email": string,"owner_name": string,"priority": string,"status": string,"subject": string,"user_id": string
+              "assigned_name": string,"assigned_to": string,"assigned_to_me": boolean,"category": string,"created_at": string,"id": string,"is_mine": boolean,"last_message": string,"last_reply_at": string,"message_count": number,"owner_company": string,"owner_email": string,"owner_name": string,"priority": string,"status": string,"subject": string,"user_id": string
+            }[]
+                           },
+"list_ticket_messages":
+{ Args: { "p_ticket_id": string }; Returns: {
+              "author_id": string,"author_name": string,"author_role": string,"body": string,"created_at": string,"id": string,"is_staff": boolean,"ticket_id": string
             }[]
                            },
 "log_blocked_message":
@@ -829,6 +847,24 @@ isOneToOne: false
                            },
 "open_support_ticket":
 { Args: { "p_body": string,"p_category"?: string,"p_priority"?: string,"p_subject": string }; Returns: {
+              "assigned_to": string | null,
+"category": string,
+"closed_at": string | null,
+"created_at": string,
+"id": string,
+"last_reply_at": string,
+"priority": string,
+"status": string,
+"subject": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "support_tickets"
+        isOneToOne: true
+        isSetofReturn: false
+      } } |
+{ Args: { "p_body": string,"p_category"?: string,"p_priority"?: string,"p_subject": string,"p_target_user_id"?: string }; Returns: {
               "assigned_to": string | null,
 "category": string,
 "closed_at": string | null,

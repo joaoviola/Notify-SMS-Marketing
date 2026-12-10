@@ -56,7 +56,7 @@ export function NotificationsList({ notifications, isLoading }: NotificationsLis
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="p-2 rounded-lg bg-purple-100">
-                  <Bell className="h-4 w-4 text-purple-600" />
+                  <Bell className="h-4 w-4 marca-cor" />
                 </div>
                 <div>
                   <CardTitle className="text-lg">{notification.title}</CardTitle>

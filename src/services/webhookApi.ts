@@ -1,5 +1,6 @@
 
 import { supabase, SUPABASE_URL } from "@/integrations/supabase/client";
+import { getSessionUser } from "@/integrations/supabase/session";
 
 export interface WebhookTemplate {
   id: string;
@@ -41,7 +42,7 @@ export const getWebhookTemplates = async (): Promise<WebhookTemplate[]> => {
 
 // Create a new webhook template
 export const createWebhookTemplate = async (template: Omit<WebhookTemplate, 'id' | 'user_id' | 'created_at' | 'updated_at' | 'success_count' | 'error_count'>): Promise<WebhookTemplate | null> => {
-  const { data: { user } } = await supabase.auth.getUser();
+  const user = await getSessionUser();
 
   if (!user) {
     console.error('User not authenticated');

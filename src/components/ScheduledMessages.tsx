@@ -196,7 +196,7 @@ export function ScheduledMessages() {
                       <div className={`p-2 rounded-lg ${isSMS ? 'bg-blue-100' : 'bg-purple-100'}`}>
                         {isSMS
                           ? <MessageSquare className="h-4 w-4 text-blue-600" />
-                          : <Bell className="h-4 w-4 text-purple-600" />}
+                          : <Bell className="h-4 w-4 marca-cor" />}
                       </div>
                       <div>
                         <CardTitle className="text-lg">
