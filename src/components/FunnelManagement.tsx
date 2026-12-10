@@ -34,7 +34,8 @@ import { toast } from "sonner";
 import {
   listFunnels, createFunnel, updateFunnel, deleteFunnel, getFunnel,
   getFunnelStats, listFunnelRuns, listFunnelSubmissions, processFunnels,
-  cancelFunnelRuns, type Funnel, type FunnelStatus,
+  cancelFunnelRuns, getFunnelFormUrl, getFunnelWebhookUrl,
+  type Funnel, type FunnelStatus,
 } from "@/services/funnelApi";
 import { getApprovedSenders } from "@/services/smsApi";
 import { FunnelCanvas } from "./funnel/FunnelCanvas";
@@ -457,9 +458,16 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
             canvas={funnel.canvas}
             availableVariables={variables}
             direction={funnel.canvas_direction ?? 'TB'}
+            entrySource={funnel.entry_source ?? 'both'}
+            formUrl={getFunnelFormUrl(funnel.slug)}
+            webhookUrl={getFunnelWebhookUrl(funnel.webhook_token)}
             saving={saveMutation.isPending}
-            onSave={(canvas, direction) =>
-              saveMutation.mutate({ canvas, canvas_direction: direction })}
+            onSave={(canvas, direction, entrySource) =>
+              saveMutation.mutate({
+                canvas,
+                canvas_direction: direction,
+                entry_source: entrySource,
+              })}
             onApplyTemplate={(canvas, fields, templateName) => {
               // O modelo traz campos sugeridos; só entram se o formulário
               // ainda estiver no padrão, para não apagar o que o lojista montou.

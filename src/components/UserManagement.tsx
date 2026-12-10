@@ -33,7 +33,7 @@ const TYPE_STYLES: Record<string, string> = {
 const TYPE_LABELS: Record<string, string> = {
   super_admin: 'Super Admin',
   admin: 'Admin',
-  user: 'Usuario',
+  user: 'Usuário',
 };
 
 const EMPTY_USER = {
@@ -72,13 +72,13 @@ export function UserManagement() {
       user_type: newUser.user_type,
     }),
     onSuccess: () => {
-      toast.success("Usuario criado com sucesso.");
+      toast.success("Usuário criado com sucesso.");
       setCreateOpen(false);
       setNewUser(EMPTY_USER);
       queryClient.invalidateQueries({ queryKey: ['tenant-overview'] });
     },
     // Agora a mensagem real do Supabase chega ao usuario (email duplicado, senha curta...)
-    onError: (error: Error) => toast.error(error.message || "Erro ao criar usuario"),
+    onError: (error: Error) => toast.error(error.message || "Erro ao criar usuário"),
   });
 
   const statusMutation = useMutation({
@@ -105,7 +105,7 @@ export function UserManagement() {
       queryClient.invalidateQueries({ queryKey: ['credit-balance'] });
       queryClient.invalidateQueries({ queryKey: ['credit-logs'] });
     },
-    onError: (error: Error) => toast.error(error.message || "Erro ao ajustar creditos"),
+    onError: (error: Error) => toast.error(error.message || "Erro ao ajustar créditos"),
   });
 
   const handleCreate = (e: React.FormEvent) => {
@@ -122,9 +122,9 @@ export function UserManagement() {
     <div className="space-y-6">
       <div className="flex justify-between items-start gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Gestao de Usuarios</h1>
+          <h1 className="text-3xl font-bold text-gray-900">Gestao de Usuários</h1>
           <p className="text-gray-600 mt-1">
-            Tenants do sistema, creditos e estado dos remetentes
+            Tenants do sistema, créditos e estado dos remetentes
           </p>
         </div>
 
@@ -136,14 +136,14 @@ export function UserManagement() {
             <DialogTrigger asChild>
               <Button className="bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600">
                 <UserPlus className="h-4 w-4 mr-2" />
-                Criar Usuario
+                Criar Usuário
               </Button>
             </DialogTrigger>
             <DialogContent className="sm:max-w-md">
               <DialogHeader>
-                <DialogTitle>Criar Novo Usuario</DialogTitle>
+                <DialogTitle>Criar Novo Usuário</DialogTitle>
                 <DialogDescription>
-                  O usuario recebe um tenant proprio, isolado dos demais.
+                  O usuário recebe um tenant próprio, isolado dos demais.
                 </DialogDescription>
               </DialogHeader>
               <form onSubmit={handleCreate} className="space-y-4">
@@ -194,7 +194,7 @@ export function UserManagement() {
                   />
                 </div>
                 <div>
-                  <Label htmlFor="user_type">Tipo de Usuario</Label>
+                  <Label htmlFor="user_type">Tipo de Usuário</Label>
                   <Select
                     value={newUser.user_type}
                     onValueChange={(value: "admin" | "user") =>
@@ -203,7 +203,7 @@ export function UserManagement() {
                   >
                     <SelectTrigger id="user_type"><SelectValue /></SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="user">Usuario</SelectItem>
+                      <SelectItem value="user">Usuário</SelectItem>
                       {isSuperAdmin && <SelectItem value="admin">Admin</SelectItem>}
                     </SelectContent>
                   </Select>
@@ -219,7 +219,7 @@ export function UserManagement() {
                   disabled={createMutation.isPending}
                 >
                   {createMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Criar Usuario
+                  Criar Usuário
                 </Button>
               </form>
             </DialogContent>
@@ -249,7 +249,7 @@ export function UserManagement() {
         <Card className="border-0 shadow">
           <CardContent className="pt-6 flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600">Creditos distribuidos</p>
+              <p className="text-sm text-gray-600">Créditos distribuidos</p>
               <p className="text-2xl font-bold">
                 {tenants.reduce((sum, t) => sum + Number(t.credit_balance), 0).toLocaleString('pt-BR')}
               </p>
@@ -263,32 +263,32 @@ export function UserManagement() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="h-5 w-5 text-blue-600" />
-            Lista de Usuarios
+            Lista de Usuários
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-10">
               <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
-              <p className="mt-2 text-gray-600">Carregando usuarios...</p>
+              <p className="mt-2 text-gray-600">Carregando usuários...</p>
             </div>
           ) : tenants.length === 0 ? (
             <div className="text-center py-10">
               <Users className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p className="text-gray-600">Nenhum usuario encontrado</p>
+              <p className="text-gray-600">Nenhum usuário encontrado</p>
             </div>
           ) : (
             <div className="overflow-x-auto">
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Usuario</TableHead>
+                    <TableHead>Usuário</TableHead>
                     <TableHead>Tipo</TableHead>
-                    <TableHead>Creditos</TableHead>
+                    <TableHead>Créditos</TableHead>
                     <TableHead>Remetentes</TableHead>
                     <TableHead>Enviadas</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="text-right">Acoes</TableHead>
+                    <TableHead className="text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -356,7 +356,7 @@ export function UserManagement() {
                               }}
                             >
                               <Coins className="h-3 w-3 mr-1" />
-                              Creditos
+                              Créditos
                             </Button>
                           )}
                           {tenant.user_type !== 'super_admin' && (
@@ -397,7 +397,7 @@ export function UserManagement() {
       <Dialog open={creditTarget !== null} onOpenChange={(open) => !open && setCreditTarget(null)}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Ajustar creditos</DialogTitle>
+            <DialogTitle>Ajustar créditos</DialogTitle>
             <DialogDescription>
               {creditTarget?.full_name} — saldo atual{' '}
               {Number(creditTarget?.credit_balance ?? 0).toLocaleString('pt-BR')}

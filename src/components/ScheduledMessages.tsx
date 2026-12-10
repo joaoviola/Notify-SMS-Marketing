@@ -60,7 +60,7 @@ export function ScheduledMessages() {
       .forEach((key) => queryClient.invalidateQueries({ queryKey: [key] }));
   };
 
-  // Envia agora de verdade: a Edge Function dispara pela Twilio e atualiza a linha.
+  // Envia agora de verdade: a Edge Function dispara e atualiza a linha.
   // Antes isto so trocava o status no banco, sem nunca enviar nada.
   const sendNowMutation = useMutation({
     mutationFn: (ids: string[]) => processScheduled(ids),
@@ -146,7 +146,7 @@ export function ScheduledMessages() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Mensagens Agendadas</h1>
           <p className="text-gray-600 mt-1">
-            Gerencie mensagens e notificacoes programadas
+            Gerencie mensagens e notificações programadas
           </p>
         </div>
         <Button
@@ -235,7 +235,7 @@ export function ScheduledMessages() {
                 <CardContent>
                   <div className="space-y-4">
                     <div>
-                      <h4 className="text-sm font-medium text-gray-700 mb-2">Conteudo:</h4>
+                      <h4 className="text-sm font-medium text-gray-700 mb-2">Conteúdo:</h4>
                       <p className="text-sm bg-gray-50 p-3 rounded-lg border">{item.message_text}</p>
                     </div>
 
@@ -274,7 +274,7 @@ export function ScheduledMessages() {
                             size="sm"
                             variant="outline"
                             disabled
-                            title="Notificacoes sao enviadas pela tela de Notificacoes"
+                            title="Notificações são enviadas pela tela de Notificações"
                           >
                             <Play className="h-3 w-3 mr-1" />
                             Enviar Agora
@@ -308,7 +308,7 @@ export function ScheduledMessages() {
           <DialogHeader>
             <DialogTitle>Editar agendamento</DialogTitle>
             <DialogDescription>
-              Altere o texto ou a data. O conteudo e revalidado contra a lista de palavras
+              Altere o texto ou a data. O conteúdo e revalidado contra a lista de palavras
               proibidas no momento do envio.
             </DialogDescription>
           </DialogHeader>
@@ -338,7 +338,7 @@ export function ScheduledMessages() {
               onClick={() => {
                 if (!editing) return;
                 if (!editForm.message_text.trim()) {
-                  toast.error('A mensagem nao pode ficar vazia');
+                  toast.error('A mensagem não pode ficar vazia');
                   return;
                 }
                 if (!editForm.scheduled_at) {
@@ -365,7 +365,7 @@ export function ScheduledMessages() {
           <AlertDialogHeader>
             <AlertDialogTitle>Excluir este agendamento?</AlertDialogTitle>
             <AlertDialogDescription>
-              A mensagem nao sera enviada e o registo e removido. Esta acao nao pode ser desfeita.
+              A mensagem não será enviada e o registo e removido. Está ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

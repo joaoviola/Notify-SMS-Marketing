@@ -48,3 +48,6 @@ verify_jwt = false
 
 [functions.funnel-webhook]
 verify_jwt = false
+
+[functions.api-v1]
+verify_jwt = false

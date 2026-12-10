@@ -29,7 +29,7 @@ const STATUS_LABELS: Record<string, string> = {
   queued: "Na fila",
   sent: "Enviada",
   delivered: "Entregue",
-  undelivered: "Nao entregue",
+  undelivered: "Não entregue",
   failed: "Falhou",
   scheduled: "Agendada",
   blocked: "Bloqueada",
@@ -74,7 +74,7 @@ export function MessagesList() {
     mutationFn: deleteSMSMessage,
     onSuccess: (ok) => {
       if (!ok) {
-        toast.error("Nao foi possivel apagar a mensagem");
+        toast.error("Não foi possível apagar a mensagem");
         return;
       }
       toast.success("Mensagem apagada");
@@ -86,7 +86,7 @@ export function MessagesList() {
 
   const applyFilters = () => {
     if (startDate && endDate && new Date(startDate) > new Date(endDate)) {
-      toast.error("A data de inicio nao pode ser depois da data de fim");
+      toast.error("A data de início não pode ser depois da data de fim");
       return;
     }
     setAppliedFilters({ status, startDate, endDate, search });
@@ -131,7 +131,7 @@ export function MessagesList() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Mensagens</h1>
           <p className="text-gray-600 mt-1">
-            Historico e relatorios com o status real devolvido pela Twilio
+            Histórico e relatórios com o status real de entrega
           </p>
         </div>
         <Button variant="outline" onClick={() => refetch()} className="flex items-center gap-2">
@@ -143,7 +143,7 @@ export function MessagesList() {
       <Tabs defaultValue="messages" className="w-full">
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="messages">Lista de Mensagens</TabsTrigger>
-          <TabsTrigger value="reports">Relatorios</TabsTrigger>
+          <TabsTrigger value="reports">Relatórios</TabsTrigger>
         </TabsList>
 
         <TabsContent value="reports" className="space-y-6">
@@ -223,7 +223,7 @@ export function MessagesList() {
                   </Select>
                 </div>
                 <div>
-                  <Label htmlFor="filter-start" className="text-sm">Data Inicio</Label>
+                  <Label htmlFor="filter-start" className="text-sm">Data Início</Label>
                   <Input id="filter-start" type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} />
                 </div>
                 <div>
@@ -296,7 +296,7 @@ export function MessagesList() {
                           <TableHead>Status</TableHead>
                           <TableHead>Seg.</TableHead>
                           <TableHead>Data</TableHead>
-                          <TableHead className="text-right">Acoes</TableHead>
+                          <TableHead className="text-right">Ações</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -361,7 +361,7 @@ export function MessagesList() {
                         onClick={() => setPage((p) => p + 1)}
                         disabled={page + 1 >= totalPages}
                       >
-                        Proxima
+                        Próxima
                         <ChevronRight className="h-4 w-4 ml-1" />
                       </Button>
                     </div>
@@ -376,10 +376,10 @@ export function MessagesList() {
       <AlertDialog open={pendingDelete !== null} onOpenChange={(open) => !open && setPendingDelete(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Apagar esta mensagem?</AlertDialogTitle>
+            <AlertDialogTitle>Apagar está mensagem?</AlertDialogTitle>
             <AlertDialogDescription>
-              O registo sai do historico e dos relatorios. A mensagem que ja saiu para a
-              operadora nao e recolhida — isto apaga apenas o registo local.
+              O registo sai do histórico e dos relatórios. A mensagem que já saiu para a
+              operadora não e recolhida — isto apaga apenas o registo local.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

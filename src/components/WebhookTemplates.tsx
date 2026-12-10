@@ -167,7 +167,7 @@ export function WebhookTemplates() {
 
   const testWebhook = async (template: WebhookTemplate) => {
     if (!testPhone.trim()) {
-      toast.error("Informe um numero de teste para receber o SMS");
+      toast.error("Informe um número de teste para receber o SMS");
       return;
     }
 
@@ -443,7 +443,7 @@ export function WebhookTemplates() {
                 </div>
 
                 <div>
-                  <Label className="text-sm font-medium">Numero para o teste:</Label>
+                  <Label className="text-sm font-medium">Número para o teste:</Label>
                   <Input
                     value={testPhone}
                     onChange={(e) => setTestPhone(e.target.value)}
@@ -452,7 +452,7 @@ export function WebhookTemplates() {
                   />
                   <p className="text-xs text-gray-500 mt-1">
                     O teste executa o fluxo real: cria o contato no grupo e envia um SMS
-                    de verdade pela Twilio para este numero.
+                    de verdade para este número.
                   </p>
                 </div>
 

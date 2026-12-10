@@ -14,10 +14,13 @@ import {
 } from "@/components/ui/table";
 import {
   Loader2, Eye, EyeOff, Coins, MessageSquare, BadgeCheck, Users,
-  Webhook, ShieldAlert, Mail, Phone, Building2, Calendar,
+  Webhook, ShieldAlert, Mail, Phone, Building2, Calendar, FileDown,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { getUserDetail } from "@/services/adminApi";
+import { getUserDetail, type UserDetail } from "@/services/adminApi";
+import { gerarFichaPdf } from "@/lib/fichaPdf";
+import { useBrand } from "@/hooks/useBrand";
+import { toast } from "sonner";
 
 const TYPE_LABELS: Record<string, string> = {
   super_admin: 'Super Admin',
@@ -46,6 +49,8 @@ interface UserDetailDialogProps {
 export function UserDetailDialog({
   userId, onOpenChange, onToggleStatus, togglePending,
 }: UserDetailDialogProps) {
+  const { brand } = useBrand();
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['user-detail', userId],
     queryFn: () => getUserDetail(userId!),
@@ -111,17 +116,36 @@ export function UserDetailDialog({
                 </div>
               </div>
 
-              {onToggleStatus && data.profile.user_type !== 'super_admin' && (
+              <div className="flex gap-2">
                 <Button
                   variant="outline"
-                  disabled={togglePending}
-                  onClick={() => onToggleStatus(data.profile.user_id, !data.profile.is_active)}
+                  onClick={() => {
+                    try {
+                      gerarFichaPdf(data, {
+                        brandName: brand.brand_name,
+                        brandSlogan: brand.brand_slogan,
+                      });
+                    } catch (error) {
+                      toast.error(`Não foi possível gerar o PDF: ${(error as Error).message}`);
+                    }
+                  }}
                 >
-                  {data.profile.is_active
-                    ? <><EyeOff className="h-4 w-4 mr-2" />Desativar conta</>
-                    : <><Eye className="h-4 w-4 mr-2" />Ativar conta</>}
+                  <FileDown className="h-4 w-4 mr-2" />
+                  Baixar ficha (PDF)
                 </Button>
-              )}
+
+                {onToggleStatus && data.profile.user_type !== 'super_admin' && (
+                  <Button
+                    variant="outline"
+                    disabled={togglePending}
+                    onClick={() => onToggleStatus(data.profile.user_id, !data.profile.is_active)}
+                  >
+                    {data.profile.is_active
+                      ? <><EyeOff className="h-4 w-4 mr-2" />Desativar</>
+                      : <><Eye className="h-4 w-4 mr-2" />Ativar</>}
+                  </Button>
+                )}
+              </div>
             </div>
 
             {data.deletion_request && data.deletion_request.status !== 'completed' && (
@@ -141,7 +165,7 @@ export function UserDetailDialog({
                 <ShieldAlert className="h-4 w-4" />
                 <AlertTitle>Dados pessoais já removidos</AlertTitle>
                 <AlertDescription>
-                  Esta conta teve os dados apagados a pedido do titular.
+                  Está conta teve os dados apagados a pedido do titular.
                 </AlertDescription>
               </Alert>
             )}
@@ -171,7 +195,7 @@ export function UserDetailDialog({
               <TabsContent value="messages" className="mt-4">
                 {data.recent_messages.length === 0 ? (
                   <p className="text-sm text-gray-500 py-6 text-center">
-                    Nenhuma mensagem enviada por esta conta.
+                    Nenhuma mensagem enviada por está conta.
                   </p>
                 ) : (
                   <div className="overflow-x-auto">

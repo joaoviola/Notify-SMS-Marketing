@@ -21,8 +21,8 @@ const MAX_LENGTH = 160;
 
 const notificationTemplates: Record<string, string> = {
   offer: "OFERTA ESPECIAL! {produto} com {desconto}% OFF. Aproveite agora!",
-  promotion: "PROMOCAO IMPERDIVEL! {produto} por apenas {preco}. Nao perca!",
-  discount: "DESCONTO EXCLUSIVO! {desconto}% OFF em {produto}. Valido hoje!",
+  promotion: "PROMOCAO IMPERDIVEL! {produto} por apenas {preço}. Não perca!",
+  discount: "DESCONTO EXCLUSIVO! {desconto}% OFF em {produto}. Válido hoje!",
   custom: "",
 };
 
@@ -115,7 +115,7 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
         scheduled_at: scheduledAt ?? undefined,
       });
 
-      if (!notification) throw new Error('Nao foi possivel registar a notificacao');
+      if (!notification) throw new Error('Não foi possível registar a notificação');
 
       // 2. Envia (ou agenda) de verdade pela Edge Function
       try {
@@ -173,20 +173,20 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
         );
         return;
       }
-      toast.error(error.message || 'Erro ao criar notificacao');
+      toast.error(error.message || 'Erro ao criar notificação');
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!form.title.trim()) return toast.error('Informe o titulo da notificacao');
+    if (!form.title.trim()) return toast.error('Informe o título da notificação');
     if (!form.message_text.trim()) return toast.error('Informe a mensagem');
     if (!form.sender_name) return toast.error('Selecione um remetente aprovado');
     if (selectedGroups.length === 0) return toast.error('Selecione pelo menos um grupo');
     if (blockedWords.length > 0) return toast.error('Remova os termos proibidos da mensagem');
     if (groupContacts.length === 0) {
-      return toast.error('Os grupos selecionados nao possuem contatos');
+      return toast.error('Os grupos selecionados não possuem contatos');
     }
     if (form.is_scheduled) {
       if (!form.scheduled_at) return toast.error('Escolha a data e hora do agendamento');
@@ -205,7 +205,7 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
       <CardHeader className="bg-gradient-to-r from-purple-50 to-purple-100">
         <CardTitle className="flex items-center gap-2 text-purple-800">
           <Bell className="h-5 w-5" />
-          Criar Nova Notificacao
+          Criar Nova Notificação
         </CardTitle>
       </CardHeader>
       <CardContent className="p-6">
@@ -222,7 +222,7 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
-              <Label htmlFor="notif-title">Titulo da Notificacao</Label>
+              <Label htmlFor="notif-title">Título da Notificação</Label>
               <Input
                 id="notif-title"
                 value={form.title}
@@ -311,7 +311,7 @@ export function NotificationForm({ onSuccess, onCancel }: NotificationFormProps)
             <Label>Grupos de Contatos</Label>
             {contactGroups.length === 0 ? (
               <p className="text-sm text-gray-500 py-2">
-                Nenhum grupo cadastrado. Crie grupos na secao Contatos.
+                Nenhum grupo cadastrado. Crie grupos na seção Contatos.
               </p>
             ) : (
               <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded p-2 mt-1">

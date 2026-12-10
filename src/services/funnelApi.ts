@@ -34,6 +34,8 @@ export interface FunnelCanvas {
 
 export type FormLayout = 'classic' | 'split' | 'cover';
 export type CanvasDirection = 'TB' | 'LR';
+/** Por onde os contatos entram no funil. */
+export type EntrySource = 'form' | 'webhook' | 'both';
 
 /** Uma etapa do formulario multi-step. */
 export interface FormStep {
@@ -88,6 +90,7 @@ export interface Funnel {
   submission_window_minutes: number;
   webhook_token: string | null;
   canvas_direction: CanvasDirection;
+  entry_source: EntrySource;
   form_fields: FormField[];
   contact_group_id: string | null;
   canvas: FunnelCanvas;
@@ -335,9 +338,16 @@ export const submitFunnelForm = async (
 export const getFunnelFormUrl = (slug: string): string =>
   `${window.location.origin}/f/${slug}`;
 
+/** Gera um novo token do webhook, invalidando o anterior. */
+export const rotateFunnelWebhookToken = async (funnelId: string): Promise<string> => {
+  const { data, error } = await supabase.rpc('rotate_funnel_webhook_token', {
+    p_funnel_id: funnelId,
+  });
+  if (error) throw new Error(error.message);
+  return String(data);
+};
+
 /** URL da Edge Function, útil para integrações diretas. */
-export const getFunnelSubmitEndpoint = (): string =>
-  `${SUPABASE_URL}/functions/v1/funnel-submit`;
 
 // ---------------------------------------------------------------------------
 // Contatos captados pelo funil
@@ -438,10 +448,10 @@ export const uploadFunnelAsset = async (
   file: File,
 ): Promise<string> => {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Sessao expirada. Entre novamente.');
+  if (!user) throw new Error('Sessão expirada. Entre novamente.');
 
   if (file.size > 2 * 1024 * 1024) {
-    throw new Error('A imagem precisa ter no maximo 2 MB.');
+    throw new Error('A imagem precisa ter no máximo 2 MB.');
   }
 
   const extension = file.name.split('.').pop()?.toLowerCase() || 'png';
@@ -490,7 +500,7 @@ export const getFunnelVariables = async (
   });
 
   if (error) {
-    console.error('Erro ao buscar variaveis do funil:', error);
+    console.error('Erro ao buscar variáveis do funil:', error);
     return [];
   }
   return (data ?? []) as unknown as FunnelVariable[];

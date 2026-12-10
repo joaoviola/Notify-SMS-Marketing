@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,7 +9,8 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Settings as SettingsIcon, Save, Key, ShieldCheck, Loader2,
-  CheckCircle2, AlertTriangle, Globe, Copy, ScrollText, Trash2,
+  CheckCircle2, AlertTriangle, Globe, Copy, ScrollText, Trash2, Palette,
+  Upload, X, KeyRound,
 } from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -22,6 +23,8 @@ import {
   getMyDeletionRequest, requestDataDeletion, cancelDataDeletion,
 } from "@/services/adminApi";
 import { useAuth } from "@/hooks/useAuth";
+import { getBrandSettings, updateBrandSettings } from "@/services/platformApi";
+import { uploadBrandAsset } from "@/services/platformApi";
 import { SUPABASE_URL } from "@/integrations/supabase/client";
 
 interface TwilioFormState {
@@ -85,13 +88,13 @@ function TwilioCard({ scope, title, description }: {
   const handleSave = () => {
     if (!form.account_sid.trim()) return toast.error("Informe o Account SID");
     if (!form.account_sid.trim().startsWith("AC")) {
-      return toast.error("O Account SID da Twilio comeca por 'AC'");
+      return toast.error("O Account SID da Twilio começa por 'AC'");
     }
     if (!config?.has_token && !form.auth_token.trim()) {
-      return toast.error("Informe o Auth Token na primeira configuracao");
+      return toast.error("Informe o Auth Token na primeira configuração");
     }
     if (!form.messaging_service_sid.trim() && !form.default_from.trim()) {
-      return toast.error("Informe um numero remetente padrao ou um Messaging Service SID");
+      return toast.error("Informe um número remetente padrão ou um Messaging Service SID");
     }
     saveMutation.mutate();
   };
@@ -110,7 +113,7 @@ function TwilioCard({ scope, title, description }: {
               Configurado
             </Badge>
           ) : (
-            <Badge variant="outline">Nao configurado</Badge>
+            <Badge variant="outline">Não configurado</Badge>
           )}
         </CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -149,7 +152,7 @@ function TwilioCard({ scope, title, description }: {
             </div>
 
             <div>
-              <Label htmlFor={`from-${scope}`}>Numero remetente padrao</Label>
+              <Label htmlFor={`from-${scope}`}>Número remetente padrão</Label>
               <Input
                 id={`from-${scope}`}
                 value={form.default_from}
@@ -157,7 +160,7 @@ function TwilioCard({ scope, title, description }: {
                 placeholder="+15017122661"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Usado quando o remetente aprovado nao tem numero proprio associado.
+                Usado quando o remetente aprovado não tem número próprio associado.
               </p>
             </div>
 
@@ -174,7 +177,7 @@ function TwilioCard({ scope, title, description }: {
             <div className="flex items-center justify-between rounded-lg border p-3">
               <div>
                 <Label htmlFor={`active-${scope}`} className="cursor-pointer">Credencial ativa</Label>
-                <p className="text-xs text-gray-500">Desative para suspender envios por esta conta.</p>
+                <p className="text-xs text-gray-500">Desative para suspender envios por está conta.</p>
               </div>
               <Switch
                 id={`active-${scope}`}
@@ -217,26 +220,26 @@ function SystemSettingsCard() {
   const updateMutation = useMutation({
     mutationFn: updateSystemSettings,
     onSuccess: () => {
-      toast.success("Configuracoes do sistema atualizadas.");
+      toast.success("Configurações do sistema atualizadas.");
       queryClient.invalidateQueries({ queryKey: ['system-settings'] });
     },
-    onError: (error: Error) => toast.error(error.message || "Erro ao atualizar configuracoes"),
+    onError: (error: Error) => toast.error(error.message || "Erro ao atualizar configurações"),
   });
 
   const toggles = [
     {
       key: 'keyword_blocking_enabled' as const,
       label: 'Bloqueio por palavras-chave',
-      hint: 'Valida toda mensagem contra a lista de palavras proibidas antes de enviar.',
+      hint: 'Válida toda mensagem contra a lista de palavras proibidas antes de enviar.',
     },
     {
       key: 'require_sender_approval' as const,
       label: 'Exigir remetente aprovado',
-      hint: 'Somente remetentes com aprovacao explicita podem enviar mensagens.',
+      hint: 'Somente remetentes com aprovação explicita podem enviar mensagens.',
     },
     {
       key: 'enforce_credits' as const,
-      label: 'Cobrar creditos por envio',
+      label: 'Cobrar créditos por envio',
       hint: 'Debita o saldo do tenant a cada segmento enviado, com estorno em caso de falha.',
     },
   ];
@@ -279,7 +282,7 @@ function SystemSettingsCard() {
             <div className="rounded-lg border p-3 space-y-2">
               <Label htmlFor="country-code" className="flex items-center gap-1">
                 <Globe className="h-4 w-4" />
-                Codigo de pais padrao
+                Código de pais padrão
               </Label>
               <p className="text-xs text-gray-500">
                 Numeros digitados sem o indicativo recebem este prefixo (55 = Brasil,
@@ -346,7 +349,7 @@ function WebhookInfoCard() {
             <AlertTriangle className="h-4 w-4" />
             <AlertTitle>Ambiente local</AlertTitle>
             <AlertDescription>
-              A Twilio nao consegue alcancar enderecos locais. O status de entrega so sera
+              A Twilio não consegue alcancar endereços locais. O status de entrega só será
               atualizado automaticamente depois de publicar o projeto.
             </AlertDescription>
           </Alert>
@@ -404,7 +407,7 @@ function PrivacyCard() {
           Privacidade e dados (LGPD)
         </CardTitle>
         <CardDescription>
-          Veja o que guardamos sobre voce e peca a exclusao a qualquer momento.
+          Veja o que guardamos sobre você e peca a exclusão a qualquer momento.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -425,13 +428,13 @@ function PrivacyCard() {
         ) : openRequest ? (
           <Alert>
             <AlertTriangle className="h-4 w-4" />
-            <AlertTitle>Pedido de exclusao em andamento</AlertTitle>
+            <AlertTitle>Pedido de exclusão em andamento</AlertTitle>
             <AlertDescription className="space-y-2">
               <p>
                 Status:{' '}
                 <strong>
                   {request.status === 'pending'
-                    ? 'aguardando analise'
+                    ? 'aguardando análise'
                     : 'aprovado, aguardando execucao'}
                 </strong>
                 , desde {new Date(request.requested_at).toLocaleString('pt-BR')}.
@@ -451,7 +454,7 @@ function PrivacyCard() {
         ) : request?.status === 'completed' ? (
           <Alert>
             <CheckCircle2 className="h-4 w-4" />
-            <AlertTitle>Dados ja removidos</AlertTitle>
+            <AlertTitle>Dados já removidos</AlertTitle>
             <AlertDescription>
               A exclusao foi executada em{' '}
               {request.completed_at
@@ -477,7 +480,7 @@ function PrivacyCard() {
                 id="lgpd-reason"
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Ex: encerramento da operacao"
+                placeholder="Ex: encerramento da operação"
               />
             </div>
             <Button
@@ -491,12 +494,298 @@ function PrivacyCard() {
               ) : (
                 <Trash2 className="h-4 w-4 mr-2" />
               )}
-              Solicitar exclusao total dos meus dados
+              Solicitar exclusão total dos meus dados
             </Button>
             <p className="text-xs text-gray-500">
-              O pedido e analisado por um administrador antes de ser executado. O historico
-              de creditos e anonimizado, nao apagado, para manter a auditoria financeira.
+              O pedido e analisado por um administrador antes de ser executado. O histórico
+              de créditos e anonimizado, não apagado, para manter a auditoria financeira.
             </p>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+// Marca branca: o super admin renomeia a plataforma inteira sem tocar no código.
+/**
+ * Troca da própria senha. Fica no perfil porque qualquer pessoa — inclusive o
+ * super admin — precisa poder trocar a senha sem depender de outra.
+ */
+function PasswordCard() {
+  const [senha, setSenha] = useState('');
+  const [confirmacao, setConfirmacao] = useState('');
+  const [salvando, setSalvando] = useState(false);
+
+  const curta = senha.length > 0 && senha.length < 8;
+  const diferente = confirmacao.length > 0 && senha !== confirmacao;
+  const podeSalvar = senha.length >= 8 && senha === confirmacao && !salvando;
+
+  const salvar = async () => {
+    setSalvando(true);
+    try {
+      const { error } = await supabase.auth.updateUser({ password: senha });
+      if (error) throw error;
+      setSenha('');
+      setConfirmacao('');
+      toast.success("Senha alterada. Use a nova no próximo login.");
+    } catch (error) {
+      toast.error((error as Error).message || "Não foi possível alterar a senha.");
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm max-w-2xl mt-6">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-blue-600" />
+          Senha de acesso
+        </CardTitle>
+        <CardDescription>
+          Mínimo de 8 caracteres. Vale a partir do próximo login.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="nova-senha">Nova senha</Label>
+          <Input
+            id="nova-senha"
+            type="password"
+            autoComplete="new-password"
+            value={senha}
+            onChange={(e) => setSenha(e.target.value)}
+            placeholder="Pelo menos 8 caracteres"
+          />
+          {curta && (
+            <p className="mt-1 text-xs text-red-600">Use pelo menos 8 caracteres.</p>
+          )}
+        </div>
+        <div>
+          <Label htmlFor="confirma-senha">Repita a nova senha</Label>
+          <Input
+            id="confirma-senha"
+            type="password"
+            autoComplete="new-password"
+            value={confirmacao}
+            onChange={(e) => setConfirmacao(e.target.value)}
+          />
+          {diferente && (
+            <p className="mt-1 text-xs text-red-600">As duas senhas não batem.</p>
+          )}
+        </div>
+        <Button onClick={salvar} disabled={!podeSalvar} className="w-full">
+          {salvando
+            ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            : <KeyRound className="h-4 w-4 mr-2" />}
+          Alterar senha
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function BrandingCard() {
+  const queryClient = useQueryClient();
+  const logoInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
+  const [form, setForm] = useState({
+    brand_name: '', brand_slogan: '', brand_logo_url: '',
+    brand_primary_color: '#2563eb', brand_accent_color: '#7c3aed',
+    support_email: '', support_phone: '',
+  });
+
+  const { data: brand, isLoading } = useQuery({
+    queryKey: ['brand-settings'],
+    queryFn: getBrandSettings,
+  });
+
+  useEffect(() => {
+    if (!brand) return;
+    setForm({
+      brand_name: brand.brand_name,
+      brand_slogan: brand.brand_slogan,
+      brand_logo_url: brand.brand_logo_url ?? '',
+      brand_primary_color: brand.brand_primary_color,
+      brand_accent_color: brand.brand_accent_color,
+      support_email: brand.support_email ?? '',
+      support_phone: brand.support_phone ?? '',
+    });
+  }, [brand]);
+
+  const saveMutation = useMutation({
+    mutationFn: () => updateBrandSettings({
+      ...form,
+      brand_logo_url: form.brand_logo_url.trim() || null,
+      support_email: form.support_email.trim() || null,
+      support_phone: form.support_phone.trim() || null,
+    }),
+    onSuccess: () => {
+      toast.success("Marca atualizada.");
+      queryClient.invalidateQueries({ queryKey: ['brand-settings'] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  return (
+    <Card className="border-slate-200 shadow-none">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Palette className="h-4 w-4 text-pink-600" />
+          Marca do sistema
+        </CardTitle>
+        <CardDescription>
+          Nome, slogan e cores que todos os usuários veem no painel.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {isLoading ? (
+          <div className="py-6 text-center">
+            <Loader2 className="h-6 w-6 animate-spin mx-auto text-slate-400" />
+          </div>
+        ) : (
+          <>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="brand-name">Nome</Label>
+                <Input
+                  id="brand-name"
+                  value={form.brand_name}
+                  onChange={(e) => setForm((p) => ({ ...p, brand_name: e.target.value }))}
+                  placeholder="Notify"
+                />
+              </div>
+              <div>
+                <Label htmlFor="brand-slogan">Slogan</Label>
+                <Input
+                  id="brand-slogan"
+                  value={form.brand_slogan}
+                  onChange={(e) => setForm((p) => ({ ...p, brand_slogan: e.target.value }))}
+                  placeholder="SMS Marketing"
+                />
+              </div>
+            </div>
+
+            <div>
+              <Label>Logotipo</Label>
+              <div className="mt-1 rounded-lg border-2 border-dashed bg-gray-50 p-3 text-center">
+                {form.brand_logo_url ? (
+                  <div className="space-y-2">
+                    <img
+                      src={form.brand_logo_url}
+                      alt="Logotipo"
+                      className="mx-auto h-16 object-contain"
+                    />
+                    <div className="flex justify-center gap-1">
+                      <Button size="sm" variant="outline" onClick={() => logoInput.current?.click()}>
+                        Trocar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setForm((p) => ({ ...p, brand_logo_url: '' }))}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </div>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => logoInput.current?.click()}
+                  >
+                    {uploading
+                      ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      : <Upload className="h-4 w-4 mr-2" />}
+                    Enviar logotipo
+                  </Button>
+                )}
+              </div>
+              <input
+                ref={logoInput}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  setUploading(true);
+                  try {
+                    const url = await uploadBrandAsset(file);
+                    setForm((p) => ({ ...p, brand_logo_url: url }));
+                    toast.success("Logotipo enviado.");
+                  } catch (error) {
+                    toast.error((error as Error).message);
+                  } finally {
+                    setUploading(false);
+                  }
+                }}
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                Aparece no topo da barra lateral. Quadrado, até 2 MB.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {([
+                { key: 'brand_primary_color', label: 'Cor principal' },
+                { key: 'brand_accent_color', label: 'Cor de destaque' },
+              ] as const).map((item) => (
+                <div key={item.key}>
+                  <Label className="text-sm">{item.label}</Label>
+                  <div className="flex gap-1.5">
+                    <Input
+                      type="color"
+                      value={form[item.key]}
+                      onChange={(e) => setForm((p) => ({ ...p, [item.key]: e.target.value }))}
+                      className="w-12 p-1 h-9"
+                    />
+                    <Input
+                      value={form[item.key]}
+                      onChange={(e) => setForm((p) => ({ ...p, [item.key]: e.target.value }))}
+                      className="font-mono text-xs h-9"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="support-email">E-mail de suporte</Label>
+                <Input
+                  id="support-email"
+                  type="email"
+                  value={form.support_email}
+                  onChange={(e) => setForm((p) => ({ ...p, support_email: e.target.value }))}
+                  placeholder="suporte@suaempresa.com"
+                />
+              </div>
+              <div>
+                <Label htmlFor="support-phone">Telefone de suporte</Label>
+                <Input
+                  id="support-phone"
+                  value={form.support_phone}
+                  onChange={(e) => setForm((p) => ({ ...p, support_phone: e.target.value }))}
+                  placeholder="+244 923 000 000"
+                />
+              </div>
+            </div>
+
+            <Button
+              onClick={() => saveMutation.mutate()}
+              disabled={saveMutation.isPending || !form.brand_name.trim()}
+              className="w-full"
+            >
+              {saveMutation.isPending
+                ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                : <Save className="h-4 w-4 mr-2" />}
+              Salvar marca
+            </Button>
           </>
         )}
       </CardContent>
@@ -539,12 +828,16 @@ export function Settings() {
     return (
       <div className="space-y-6">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Configuracoes</h1>
-          <p className="text-gray-600 mt-1">Perfil, provedor de SMS e politicas do sistema</p>
+          <h1 className="text-3xl font-bold text-gray-900">Configurações</h1>
+          <p className="text-gray-600 mt-1">
+          {isSuperAdmin
+            ? 'Perfil, envio, marca e políticas do sistema'
+            : 'Seu perfil e a privacidade da sua conta'}
+        </p>
         </div>
         <div className="text-center py-12">
           <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
-          <p className="mt-2 text-gray-600">Carregando configuracoes...</p>
+          <p className="mt-2 text-gray-600">Carregando configurações...</p>
         </div>
       </div>
     );
@@ -553,15 +846,22 @@ export function Settings() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900">Configuracoes</h1>
-        <p className="text-gray-600 mt-1">Perfil, provedor de SMS e politicas do sistema</p>
+        <h1 className="text-3xl font-bold text-gray-900">Configurações</h1>
+        <p className="text-gray-600 mt-1">
+          {isSuperAdmin
+            ? 'Perfil, envio, marca e políticas do sistema'
+            : 'Seu perfil e a privacidade da sua conta'}
+        </p>
       </div>
 
       <Tabs defaultValue="profile" className="w-full">
-        <TabsList className={`grid w-full ${isSuperAdmin ? 'grid-cols-4' : 'grid-cols-3'}`}>
+        {/* O provedor de envio é detalhe de infraestrutura: só o super admin
+            o configura, e só ele vê o nome dele em qualquer lugar do painel. */}
+        <TabsList className={`grid w-full ${isSuperAdmin ? 'grid-cols-5' : 'grid-cols-2'}`}>
           <TabsTrigger value="profile">Perfil</TabsTrigger>
-          <TabsTrigger value="provider">Twilio</TabsTrigger>
           <TabsTrigger value="privacy">Privacidade</TabsTrigger>
+          {isSuperAdmin && <TabsTrigger value="provider">Provedor</TabsTrigger>}
+          {isSuperAdmin && <TabsTrigger value="branding">Marca</TabsTrigger>}
           {isSuperAdmin && <TabsTrigger value="system">Sistema</TabsTrigger>}
         </TabsList>
 
@@ -570,7 +870,7 @@ export function Settings() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <SettingsIcon className="h-5 w-5 text-blue-600" />
-                Informacoes Pessoais
+                Informações Pessoais
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -605,7 +905,7 @@ export function Settings() {
                 <span className="text-gray-600">Tipo de conta: </span>
                 <Badge variant="secondary">
                   {profile?.user_type === 'super_admin' ? 'Super Admin'
-                    : profile?.user_type === 'admin' ? 'Admin' : 'Usuario'}
+                    : profile?.user_type === 'admin' ? 'Admin' : 'Usuário'}
                 </Badge>
               </div>
               <Button
@@ -620,8 +920,11 @@ export function Settings() {
               </Button>
             </CardContent>
           </Card>
+
+          <PasswordCard />
         </TabsContent>
 
+        {isSuperAdmin && (
         <TabsContent value="provider" className="mt-6 space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">
             <TwilioCard
@@ -633,12 +936,21 @@ export function Settings() {
               <TwilioCard
                 scope="global"
                 title="Twilio global do sistema"
-                description="Usada por qualquer tenant que nao tenha credencial propria configurada."
+                description="Usada por qualquer tenant que não tenha credencial própria configurada."
               />
             )}
           </div>
           <WebhookInfoCard />
         </TabsContent>
+        )}
+
+        {isSuperAdmin && (
+          <TabsContent value="branding" className="mt-6">
+            <div className="max-w-2xl">
+              <BrandingCard />
+            </div>
+          </TabsContent>
+        )}
 
         <TabsContent value="privacy" className="mt-6">
           <div className="max-w-2xl">

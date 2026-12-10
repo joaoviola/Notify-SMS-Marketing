@@ -19,11 +19,22 @@ import { UserManagement } from "@/components/UserManagement";
 import { SenderManagement } from "@/components/SenderManagement";
 import { BlockedKeywords } from "@/components/BlockedKeywords";
 import { LgpdRequests } from "@/components/LgpdRequests";
+import { TeamManagement } from "@/components/TeamManagement";
 import { FunnelManagement } from "@/components/FunnelManagement";
+import { MyPlan } from "@/components/MyPlan";
+import { PlansAdmin } from "@/components/PlansAdmin";
+import { ApiIntegration } from "@/components/ApiIntegration";
+import { Support } from "@/components/Support";
 import { useAuth } from "@/hooks/useAuth";
+import { useBrand } from "@/hooks/useBrand";
 
 const Index = () => {
   const { user, profile, isLoading, signOut } = useAuth();
+  const { brand, can } = useBrand();
+
+  const isSuperAdmin = profile?.user_type === 'super_admin';
+  // Equipe da plataforma: nao compra licenca nem consome creditos proprios
+  const isStaff = isSuperAdmin || Boolean(profile?.staff_role) || profile?.user_type === 'admin';
   const [activeSection, setActiveSection] = useState("dashboard");
 
   // Telas internas pedem navegação por evento (ex.: o funil mandando o usuário
@@ -64,6 +75,16 @@ const Index = () => {
         return <Notifications />;
       case "funnels":
         return <FunnelManagement />;
+      case "my-plan":
+        return <MyPlan />;
+      case "plans":
+        return <PlansAdmin />;
+      case "api":
+        return <ApiIntegration />;
+      case "support":
+        return <Support />;
+      case "support-admin":
+        return <Support canReply />;
       case "senders":
         return <SenderManagement />;
       case "contacts":
@@ -80,6 +101,8 @@ const Index = () => {
         return <UserManagement />;
       case "blocked-keywords":
         return <BlockedKeywords />;
+      case "team":
+        return <TeamManagement />;
       case "lgpd-requests":
         return <LgpdRequests />;
       default:
@@ -95,6 +118,11 @@ const Index = () => {
       case "scheduled-messages": return "Mensagens Agendadas";
       case "notifications": return "Notificações";
       case "funnels": return "Automações";
+      case "my-plan": return "Meu Plano";
+      case "plans": return "Planos e Licenças";
+      case "api": return "Integração";
+      case "support":
+      case "support-admin": return "Suporte";
       case "senders": return "Remetentes";
       case "contacts": return "Contatos";
       case "webhooks": return "Webhooks";
@@ -103,6 +131,7 @@ const Index = () => {
       case "settings": return "Configurações";
       case "users": return "Gestão de Usuários";
       case "blocked-keywords": return "Palavras Bloqueadas";
+      case "team": return "Equipe";
       case "lgpd-requests": return "Solicitações LGPD";
       default: return "Dashboard";
     }
@@ -110,15 +139,21 @@ const Index = () => {
 
   return (
     <SidebarProvider>
-      <div className="min-h-screen flex w-full bg-gradient-to-br from-blue-50 via-white to-purple-50">
-        <AppSidebar 
+      {/* h-screen + overflow-hidden: a rolagem acontece dentro do <main>,
+          senão a página inteira rola e o cabeçalho sai de vista. */}
+      <div className="h-screen overflow-hidden flex w-full bg-gradient-to-br from-blue-50 via-white to-purple-50">
+        <AppSidebar
           activeSection={activeSection}
           onSectionChange={setActiveSection}
-          showUserManagement={profile?.user_type === 'super_admin' || profile?.user_type === 'admin'}
-          isSuperAdmin={profile?.user_type === 'super_admin'}
+          isSuperAdmin={isSuperAdmin}
+          isStaff={isStaff}
+          can={can}
+          brandName={brand.brand_name}
+          brandSlogan={brand.brand_slogan}
+          brandLogoUrl={brand.brand_logo_url}
         />
-        <SidebarInset className="flex-1">
-          <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-white/90 backdrop-blur-sm px-4">
+        <SidebarInset className="flex-1 min-w-0 flex flex-col overflow-hidden">
+          <header className="sticky top-0 z-20 flex h-16 shrink-0 items-center gap-2 border-b bg-white/95 backdrop-blur px-4">
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4" />
             <div className="flex items-center gap-2 flex-1">
@@ -145,7 +180,7 @@ const Index = () => {
               </Button>
             </div>
           </header>
-          <main className="flex-1 p-6 overflow-auto">
+          <main className="flex-1 min-h-0 overflow-y-auto p-6">
             {renderActiveSection()}
           </main>
         </SidebarInset>

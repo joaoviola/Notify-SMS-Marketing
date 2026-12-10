@@ -17,13 +17,6 @@ export interface WebhookTemplate {
   updated_at: string;
 }
 
-export interface WebhookGroup {
-  id: string;
-  webhook_template_id: string;
-  contact_group_id: string;
-  created_at: string;
-}
-
 interface ProcessWebhookResponse {
   success: boolean;
   error?: string;
@@ -101,20 +94,6 @@ export const deleteWebhookTemplate = async (id: string): Promise<boolean> => {
   return true;
 };
 
-// Get webhook groups for a template
-export const getWebhookGroups = async (templateId: string): Promise<WebhookGroup[]> => {
-  const { data, error } = await supabase
-    .from('webhook_groups')
-    .select('*')
-    .eq('webhook_template_id', templateId);
-
-  if (error) {
-    console.error('Error fetching webhook groups:', error);
-    return [];
-  }
-  return data || [];
-};
-
 // Dispara o webhook de verdade, pela mesma Edge Function que os sistemas
 // externos chamam. Assim o teste exercita o caminho real: cria o contacto,
 // valida palavras bloqueadas, confere o remetente e envia pela Twilio.
@@ -169,61 +148,6 @@ export const triggerWebhook = async (
   return data ?? { success: false, error: 'Resposta vazia do servidor' };
 };
 
-// Apenas registra/atualiza o contacto e o grupo, sem enviar SMS.
-export const processWebhookEvent = async (
-  templateId: string,
-  eventData: any,
-  contactData: { name: string; phone: string; email?: string },
-): Promise<ProcessWebhookResponse> => {
-  const { data, error } = await supabase.rpc('process_webhook_event', {
-    p_template_id: templateId,
-    p_event_data: eventData,
-    p_contact_name: contactData.name,
-    p_contact_phone: contactData.phone,
-    p_contact_email: contactData.email || null,
-  });
-
-  if (error) {
-    console.error('Error processing webhook event:', error);
-    return { success: false, error: error.message };
-  }
-
-  const result = (data || {}) as unknown as ProcessWebhookResponse;
-  if (!result.success) {
-    return {
-      success: false,
-      error: result.error || 'Falha ao processar evento do webhook',
-    };
-  }
-  return result;
-};
-
-// Increment success count for a webhook template
-export const incrementWebhookSuccess = async (templateId: string): Promise<boolean> => {
-  const { data, error } = await supabase.rpc('increment_webhook_success', {
-    template_id: templateId
-  });
-
-  if (error) {
-    console.error('Error incrementing webhook success:', error);
-    return false;
-  }
-  return data;
-};
-
-// Increment error count for a webhook template
-export const incrementWebhookError = async (templateId: string): Promise<boolean> => {
-  const { data, error } = await supabase.rpc('increment_webhook_error', {
-    template_id: templateId
-  });
-
-  if (error) {
-    console.error('Error incrementing webhook error:', error);
-    return false;
-  }
-  return data;
-};
-
 // Generate real webhook URL for external systems - APENAS A URL
 export const generateWebhookUrl = (templateId: string): string => {
   return `${SUPABASE_URL}/functions/v1/webhook-handler?template_id=${templateId}`;
@@ -261,7 +185,7 @@ export const getWebhookVariables = async (
   });
 
   if (error) {
-    console.error('Erro ao buscar variaveis do webhook:', error);
+    console.error('Erro ao buscar variáveis do webhook:', error);
     return [];
   }
   return (data ?? []) as unknown as WebhookVariable[];
@@ -282,7 +206,7 @@ export const getLastWebhookPayload = async (
   });
 
   if (error) {
-    console.error('Erro ao buscar ultimo payload:', error);
+    console.error('Erro ao buscar último payload:', error);
     return null;
   }
   return (data ?? null) as unknown as WebhookPayloadSample | null;

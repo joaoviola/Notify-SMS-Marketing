@@ -177,6 +177,10 @@ function UserSenderView() {
               {approvedCount} aprovado(s) de {senders.length}
             </span>
           </CardTitle>
+          <CardDescription>
+            O histórico fica como relatório da conta, incluindo pedidos recusados.
+            Para remover um remetente, fale com o suporte.
+          </CardDescription>
         </CardHeader>
         <CardContent>
           {isLoading ? (
@@ -212,9 +216,7 @@ function UserSenderView() {
                         <Star className="h-3 w-3 mr-1" />Tornar padrão
                       </Button>
                     )}
-                    <Button size="sm" variant="ghost" onClick={() => setPendingDelete(sender)}>
-                      <Trash2 className="h-4 w-4 text-red-500" />
-                    </Button>
+
                   </div>
                 </div>
               ))}
@@ -541,7 +543,7 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
               />
             </div>
             <div>
-              <Label htmlFor="create-sender-phone">Número Twilio (opcional)</Label>
+              <Label htmlFor="create-sender-phone">Número de envio (opcional)</Label>
               <Input
                 id="create-sender-phone"
                 value={createForm.phone_number}
@@ -549,8 +551,8 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                 placeholder="+244923000000"
               />
               <p className="text-xs text-gray-500 mt-1">
-                Sem número, a Twilio tenta usar o nome como remetente alfanumérico, o que
-                exige registo prévio na operadora em vários países.
+                Sem número, o nome é usado como remetente alfanumérico, o que exige
+                registo prévio na operadora em vários países.
               </p>
             </div>
             <div>
@@ -596,7 +598,7 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           <div className="space-y-4">
             {reviewing?.action === 'approved' && (
               <div>
-                <Label htmlFor="review-phone">Número Twilio associado (opcional)</Label>
+                <Label htmlFor="review-phone">Número de envio associado (opcional)</Label>
                 <Input
                   id="review-phone"
                   value={reviewForm.phone}

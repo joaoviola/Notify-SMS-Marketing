@@ -91,9 +91,9 @@ export function useCreateSuperAdmin() {
         window.location.href = "/";
       }, 800);
 
-    } catch (error: any) {
+    } catch (error) {
       console.error('Erro inesperado:', error);
-      toast.error(error?.message || "Erro inesperado ao criar Super Admin");
+      toast.error((error as Error)?.message || "Erro inesperado ao criar Super Admin");
     } finally {
       setIsLoading(false);
     }

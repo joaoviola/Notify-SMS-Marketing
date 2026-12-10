@@ -15,14 +15,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Copy, Download, Plus, Trash2, QrCode, ExternalLink, Loader2, Save, Info,
   Upload, Image as ImageIcon, Palette, LayoutTemplate, Layers, ShieldCheck,
-  BarChart3, GripVertical, ChevronUp, ChevronDown, X, Webhook,
+  BarChart3, GripVertical, ChevronUp, ChevronDown, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  getFunnelFormUrl, uploadFunnelAsset, getFunnelWebhookUrl,
+  getFunnelFormUrl, uploadFunnelAsset, deleteFunnelAsset,
   type FormField, type FormStep, type FormTheme, type Funnel, type FormLayout,
 } from "@/services/funnelApi";
 import { generateBrandedQr } from "@/lib/brandedQr";
+import { FunnelWebhookTester } from "@/components/funnel/FunnelWebhookTester";
 
 const FIELD_TYPES: Array<{ value: FormField['type']; label: string }> = [
   { value: 'text', label: 'Texto' },
@@ -39,13 +40,24 @@ const LAYOUTS: Array<{ value: FormLayout; label: string; hint: string }> = [
 ];
 
 const PALETTES: Array<{ name: string; theme: FormTheme }> = [
-  { name: 'Azul', theme: { primary: '#2563eb', background: '#f1f5f9', surface: '#ffffff', text: '#0f172a', muted: '#64748b', buttonText: '#ffffff', radius: 'soft' } },
+  { name: 'Azul', theme: { primary: '#2563eb', background: '#eff6ff', surface: '#ffffff', text: '#0f172a', muted: '#64748b', buttonText: '#ffffff', radius: 'soft' } },
   { name: 'Verde', theme: { primary: '#16a34a', background: '#f0fdf4', surface: '#ffffff', text: '#14532d', muted: '#4b7a5c', buttonText: '#ffffff', radius: 'soft' } },
   { name: 'Roxo', theme: { primary: '#7c3aed', background: '#faf5ff', surface: '#ffffff', text: '#2e1065', muted: '#6b5b8a', buttonText: '#ffffff', radius: 'round' } },
   { name: 'Laranja', theme: { primary: '#ea580c', background: '#fff7ed', surface: '#ffffff', text: '#431407', muted: '#8a6552', buttonText: '#ffffff', radius: 'soft' } },
-  { name: 'Preto', theme: { primary: '#111827', background: '#f8fafc', surface: '#ffffff', text: '#111827', muted: '#6b7280', buttonText: '#ffffff', radius: 'sharp' } },
   { name: 'Rosa', theme: { primary: '#db2777', background: '#fdf2f8', surface: '#ffffff', text: '#500724', muted: '#8a5a72', buttonText: '#ffffff', radius: 'round' } },
+  { name: 'Turquesa', theme: { primary: '#0d9488', background: '#f0fdfa', surface: '#ffffff', text: '#134e4a', muted: '#5b8a86', buttonText: '#ffffff', radius: 'soft' } },
+  { name: 'Vinho', theme: { primary: '#be123c', background: '#fff1f2', surface: '#ffffff', text: '#4c0519', muted: '#8a5a63', buttonText: '#ffffff', radius: 'sharp' } },
+  { name: 'Dourado', theme: { primary: '#ca8a04', background: '#fefce8', surface: '#ffffff', text: '#422006', muted: '#857449', buttonText: '#ffffff', radius: 'soft' } },
+  { name: 'Grafite', theme: { primary: '#111827', background: '#f8fafc', surface: '#ffffff', text: '#111827', muted: '#6b7280', buttonText: '#ffffff', radius: 'sharp' } },
+  { name: 'Noite', theme: { primary: '#60a5fa', background: '#0b1120', surface: '#172033', text: '#e2e8f0', muted: '#94a3b8', buttonText: '#0b1120', radius: 'soft' } },
+  { name: 'Carvão', theme: { primary: '#f59e0b', background: '#18181b', surface: '#27272a', text: '#fafafa', muted: '#a1a1aa', buttonText: '#18181b', radius: 'round' } },
+  { name: 'Esmeralda escura', theme: { primary: '#34d399', background: '#052e2b', surface: '#0b3b37', text: '#ecfdf5', muted: '#86d9c4', buttonText: '#052e2b', radius: 'soft' } },
 ];
+
+/** Compara o tema atual com uma paleta, para destacar a que está em uso. */
+const mesmaPaleta = (theme: FormTheme, palette: FormTheme) =>
+  (['primary', 'background', 'surface', 'text', 'muted', 'buttonText'] as const)
+    .every((key) => (theme[key] ?? '').toLowerCase() === (palette[key] ?? '').toLowerCase());
 
 const PHONE_KEYS = ['telefone', 'phone', 'celular', 'whatsapp'];
 
@@ -89,7 +101,6 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
   const bannerInput = useRef<HTMLInputElement>(null);
 
   const formUrl = getFunnelFormUrl(funnel.slug);
-  const webhookUrl = getFunnelWebhookUrl(funnel.webhook_token);
 
   // Regenera o QR quando o link, a cor ou o logo mudam
   useEffect(() => {
@@ -114,6 +125,19 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
       toast.error((error as Error).message);
     } finally {
       setUploading(null);
+    }
+  };
+
+  /** Tira a imagem do formulário e apaga o ficheiro, para não deixar lixo. */
+  const removerAsset = async (kind: 'logo' | 'banner') => {
+    const url = kind === 'logo' ? logoUrl : bannerUrl;
+    if (kind === 'logo') setLogoUrl(''); else setBannerUrl('');
+    if (url) {
+      try {
+        await deleteFunnelAsset(url);
+      } catch {
+        // O ficheiro órfão não impede nada; segue sem avisar.
+      }
     }
   };
 
@@ -285,7 +309,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
                           <Button size="sm" variant="outline" onClick={() => logoInput.current?.click()}>
                             Trocar
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => setLogoUrl('')}>
+                          <Button size="sm" variant="ghost" onClick={() => removerAsset('logo')}>
                             <X className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -330,7 +354,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
                           <Button size="sm" variant="outline" onClick={() => bannerInput.current?.click()}>
                             Trocar
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => setBannerUrl('')}>
+                          <Button size="sm" variant="ghost" onClick={() => removerAsset('banner')}>
                             <X className="h-3.5 w-3.5" />
                           </Button>
                         </div>
@@ -349,6 +373,18 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
                       </Button>
                     )}
                   </div>
+                  <input
+                    ref={bannerInput}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handleUpload('banner', file);
+                      // Zera para permitir reenviar o mesmo ficheiro
+                      e.target.value = '';
+                    }}
+                  />
                   <p className="text-xs text-gray-500 mt-1">
                     Ideal 1200×400. Aparece no topo do formulário.
                   </p>
@@ -442,22 +478,40 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
               <CardContent className="space-y-4">
                 <div>
                   <Label className="text-sm">Paletas prontas</Label>
-                  <div className="flex flex-wrap gap-2 mt-1">
-                    {PALETTES.map((palette) => (
-                      <button
-                        key={palette.name}
-                        type="button"
-                        onClick={() => setTheme(palette.theme)}
-                        className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border hover:border-gray-400 transition-colors"
-                        title={palette.name}
-                      >
-                        <span
-                          className="h-4 w-4 rounded-full border"
-                          style={{ backgroundColor: palette.theme.primary }}
-                        />
-                        <span className="text-xs">{palette.name}</span>
-                      </button>
-                    ))}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-1.5">
+                    {PALETTES.map((palette) => {
+                      const ativa = mesmaPaleta(theme, palette.theme);
+                      return (
+                        <button
+                          key={palette.name}
+                          type="button"
+                          onClick={() => setTheme(palette.theme)}
+                          className={`rounded-lg border p-2 text-left transition-all ${
+                            ativa
+                              ? 'border-blue-600 ring-2 ring-blue-200'
+                              : 'border-gray-200 hover:border-gray-400'
+                          }`}
+                        >
+                          <span className="flex gap-1">
+                            {([
+                              palette.theme.primary,
+                              palette.theme.background,
+                              palette.theme.surface,
+                              palette.theme.text,
+                            ]).map((cor, i) => (
+                              <span
+                                key={i}
+                                className="h-5 flex-1 rounded border border-black/10"
+                                style={{ backgroundColor: cor }}
+                              />
+                            ))}
+                          </span>
+                          <span className="mt-1.5 block text-xs font-medium text-gray-700">
+                            {palette.name}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -467,6 +521,8 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
                     { key: 'background', label: 'Fundo da página' },
                     { key: 'surface', label: 'Fundo do cartão' },
                     { key: 'text', label: 'Texto' },
+                    { key: 'muted', label: 'Texto secundário' },
+                    { key: 'buttonText', label: 'Texto do botão' },
                   ] as const).map((item) => (
                     <div key={item.key}>
                       <Label className="text-xs">{item.label}</Label>
@@ -814,40 +870,9 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="text-base flex items-center gap-2">
-                  <Webhook className="h-4 w-4 text-purple-600" />
-                  Receber de outra ferramenta
-                </CardTitle>
-                <CardDescription>
-                  Já capta leads noutro lugar? Aponte o webhook de lá para cá e os
-                  contatos entram nesta automação.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex gap-2">
-                  <Input readOnly value={webhookUrl} className="text-xs font-mono" />
-                  <Button variant="outline" size="icon" onClick={() => copy(webhookUrl, 'Webhook')}>
-                    <Copy className="h-4 w-4" />
-                  </Button>
-                </div>
-                <Alert>
-                  <Info className="h-4 w-4" />
-                  <AlertDescription className="text-xs space-y-1">
-                    <p>
-                      Aceita <strong>qualquer formato JSON</strong>. O sistema procura
-                      sozinho o nome, o telefone e o e-mail no payload — inclusive
-                      aninhados, como <code>cliente.telemovel</code>.
-                    </p>
-                    <p>
-                      As variáveis descobertas aparecem na aba <strong>Automação</strong>
-                      para usar nas mensagens.
-                    </p>
-                  </AlertDescription>
-                </Alert>
-              </CardContent>
-            </Card>
+            {/* Endereço, escuta em tempo real e variáveis descobertas */}
+            <FunnelWebhookTester funnel={funnel} />
+
           </TabsContent>
         </Tabs>
 

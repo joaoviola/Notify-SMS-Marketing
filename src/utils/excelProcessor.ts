@@ -19,7 +19,7 @@ export const processExcelFile = (file: File): Promise<ContactFromExcel[]> => {
         const worksheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(worksheet);
         
-        const contacts: ContactFromExcel[] = jsonData.map((row: any) => {
+        const contacts: ContactFromExcel[] = (jsonData as Record<string, unknown>[]).map((row) => {
           // Tentar diferentes nomes de colunas possíveis
           const name = row.nome || row.Name || row.NOME || row.name || 
                       row.Nome || row.NAME || '';

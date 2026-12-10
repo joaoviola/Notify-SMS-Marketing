@@ -784,7 +784,7 @@ export function ContactsManagement() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               Os contatos saem da lista e de todos os grupos em que estiverem.
-              Esta ação não pode ser desfeita.
+              Está ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/hooks/useAuth";
+import { BrandProvider } from "@/hooks/useBrand";
 import Index from "./pages/Index";
 import { Auth } from "./components/Auth";
 import { CreateSuperAdmin } from "./components/CreateSuperAdmin";
@@ -67,7 +68,7 @@ function AppContent() {
         <div className="max-w-md w-full bg-white rounded-xl shadow-lg p-6 text-center space-y-4">
           <h2 className="text-xl font-bold text-red-600">Erro de conexão com o banco de dados</h2>
           <p className="text-sm text-gray-600">
-            Não foi possível verificar o estado do sistema no Supabase ({(checkAdminErrorObj as any)?.message || 'Falha de rede'}).
+            Não foi possível verificar o estado do sistema no Supabase ({(checkAdminErrorObj as Error | null)?.message || 'Falha de rede'}).
           </p>
           <button
             onClick={() => refetchSuperAdmin()}
@@ -106,7 +107,7 @@ function App() {
         <BrowserRouter>
           <Routes>
             {/*
-              O formulario de um funil e publico: fica fora do AuthProvider e do
+              O formulario de um funil e público: fica fora do AuthProvider e do
               gate de login, para que qualquer pessoa com o link consiga abrir.
             */}
             <Route path="/f/:slug" element={<PublicFunnelForm />} />
@@ -114,7 +115,9 @@ function App() {
               path="*"
               element={
                 <AuthProvider>
-                  <AppContent />
+                  <BrandProvider>
+                    <AppContent />
+                  </BrandProvider>
                 </AuthProvider>
               }
             />

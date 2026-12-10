@@ -261,7 +261,7 @@ export function FunnelContacts({ funnel }: { funnel: Funnel }) {
             <AlertDialogTitle>Excluir {selectedIds.length} contato(s)?</AlertDialogTitle>
             <AlertDialogDescription>
               Os contatos saem deste grupo e de todos os outros em que estiverem.
-              Esta ação não pode ser desfeita.
+              Está ação não pode ser desfeita.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

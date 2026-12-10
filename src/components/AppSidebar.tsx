@@ -1,6 +1,7 @@
 import {
   BarChart3, MessageSquare, Users, Send, Settings, CreditCard, UserCog,
-  Webhook, Contact, Calendar, Bell, BadgeCheck, ShieldAlert, Workflow, ScrollText,
+  Webhook, Contact, Calendar, Bell, BadgeCheck, ShieldAlert, Workflow,
+  ScrollText, Package, LifeBuoy, Plug, Wallet, Users2,
 } from "lucide-react";
 import {
   Sidebar,
@@ -18,61 +19,77 @@ interface MenuItem {
   title: string;
   icon: typeof BarChart3;
   id: string;
+  /** Quando definido, o item só aparece com esta permissão. */
+  permission?: string;
 }
 
-const baseMenuItems: MenuItem[] = [
+// Operação do dia a dia, igual para todos
+const operationItems: MenuItem[] = [
   { title: "Dashboard", icon: BarChart3, id: "dashboard" },
   { title: "Enviar SMS", icon: Send, id: "send-sms" },
   { title: "Mensagens", icon: MessageSquare, id: "messages" },
   { title: "Mensagens Agendadas", icon: Calendar, id: "scheduled-messages" },
   { title: "Notificações", icon: Bell, id: "notifications" },
   { title: "Automações", icon: Workflow, id: "funnels" },
-  { title: "Remetentes", icon: BadgeCheck, id: "senders" },
   { title: "Contatos", icon: Users, id: "contacts" },
+  { title: "Remetentes", icon: BadgeCheck, id: "senders" },
   { title: "Webhooks", icon: Webhook, id: "webhooks" },
   { title: "Contatos Webhook", icon: Contact, id: "webhook-contacts" },
 ];
 
-// O super admin define os creditos dos tenants; ele proprio nao consome saldo.
-const creditsMenuItem: MenuItem = { title: "Créditos", icon: CreditCard, id: "credits" };
-
-const adminMenuItems: MenuItem[] = [
-  { title: "Usuários", icon: UserCog, id: "users" },
+// Conta do inquilino. O super admin não consome créditos nem pede licença.
+const accountItems: MenuItem[] = [
+  { title: "Meu Plano", icon: Wallet, id: "my-plan" },
+  { title: "Créditos", icon: CreditCard, id: "credits" },
+  { title: "Integração", icon: Plug, id: "api" },
 ];
 
-// Exclusivo do super admin
-const superAdminMenuItems: MenuItem[] = [
-  { title: "Palavras Bloqueadas", icon: ShieldAlert, id: "blocked-keywords" },
-  { title: "Solicitações LGPD", icon: ScrollText, id: "lgpd-requests" },
-];
-
-const settingsMenuItems: MenuItem[] = [
-  { title: "Configurações", icon: Settings, id: "settings" },
+const adminItems: MenuItem[] = [
+  { title: "Clientes", icon: UserCog, id: "users", permission: "tenants.view" },
+  { title: "Planos e Licenças", icon: Package, id: "plans", permission: "licenses.view" },
+  { title: "Suporte", icon: LifeBuoy, id: "support-admin", permission: "support.view" },
+  { title: "Palavras Bloqueadas", icon: ShieldAlert, id: "blocked-keywords", permission: "keywords.manage" },
+  { title: "Equipe", icon: Users2, id: "team", permission: "*" },
+  { title: "Solicitações LGPD", icon: ScrollText, id: "lgpd-requests", permission: "*" },
 ];
 
 interface AppSidebarProps {
   activeSection?: string;
   onSectionChange?: (section: string) => void;
-  showUserManagement?: boolean;
   isSuperAdmin?: boolean;
+  isStaff?: boolean;
+  can?: (permission: string) => boolean;
+  brandName?: string;
+  brandSlogan?: string;
+  brandLogoUrl?: string | null;
 }
 
 export function AppSidebar({
   activeSection = "dashboard",
   onSectionChange,
-  showUserManagement = false,
   isSuperAdmin = false,
+  isStaff = false,
+  can = () => false,
+  brandName = "Notify",
+  brandSlogan = "SMS Marketing",
+  brandLogoUrl = null,
 }: AppSidebarProps) {
-  const mainItems = isSuperAdmin ? baseMenuItems : [...baseMenuItems, creditsMenuItem];
+  // Equipe da plataforma não compra licença; inquilino compra
+  const contaItems = isStaff
+    ? []
+    : [...accountItems, { title: "Suporte", icon: LifeBuoy, id: "support" }];
 
-  const adminItems = [
-    ...(showUserManagement ? adminMenuItems : []),
-    ...(isSuperAdmin ? superAdminMenuItems : []),
+  const gestaoItems = adminItems.filter((item) =>
+    item.permission === '*' ? isSuperAdmin : can(item.permission ?? ''),
+  );
+
+  const systemItems: MenuItem[] = [
+    { title: "Configurações", icon: Settings, id: "settings" },
   ];
 
   const renderGroup = (label: string, items: MenuItem[]) => (
-    <SidebarGroup>
-      <SidebarGroupLabel className="text-xs font-semibold text-muted-foreground px-3 py-2">
+    <SidebarGroup key={label}>
+      <SidebarGroupLabel className="px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">
         {label}
       </SidebarGroupLabel>
       <SidebarGroupContent>
@@ -82,12 +99,12 @@ export function AppSidebar({
               <SidebarMenuButton
                 onClick={() => onSectionChange?.(item.id)}
                 isActive={activeSection === item.id}
-                // Com o sidebar recolhido so o icone aparece; o tooltip devolve o rotulo
+                // Recolhido só o ícone aparece; o tooltip devolve o rótulo
                 tooltip={item.title}
-                className={`w-full justify-start gap-3 px-3 py-2 rounded-lg transition-all ${
+                className={`w-full justify-start gap-3 rounded-lg px-3 py-2 transition-all ${
                   activeSection === item.id
                     ? "bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-md hover:from-blue-500 hover:to-purple-500 hover:text-white"
-                    : "hover:bg-blue-50 text-gray-700"
+                    : "text-gray-700 hover:bg-blue-50"
                 }`}
               >
                 <item.icon className="h-4 w-4" />
@@ -101,27 +118,38 @@ export function AppSidebar({
   );
 
   return (
-    // collapsible="icon" mantem a barra de icones visivel ao recolher.
-    // Com o padrao "offcanvas" a barra inteira saia da tela e o menu sumia.
+    // collapsible="icon" mantém a barra de ícones ao recolher. Com o padrão
+    // "offcanvas" a barra inteira saía da tela e o menu sumia.
     <Sidebar collapsible="icon" className="border-r bg-white/90 backdrop-blur-sm">
-      <SidebarHeader className="p-4 border-b">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 shrink-0 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-            <MessageSquare className="h-5 w-5 text-white" />
-          </div>
-          <div className="min-w-0 group-data-[collapsible=icon]:hidden">
-            <h2 className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent truncate">
-              Notify
+      {/* Recolhido, a barra tem 48px: o bloco do logo encolhe para 32px e o
+          padding cai, senão o quadrado transborda e a borda corta o ícone. */}
+      <SidebarHeader className="h-16 justify-center border-b px-3 group-data-[collapsible=icon]:px-2">
+        <div className="flex items-center gap-2.5 overflow-hidden group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0">
+          {brandLogoUrl ? (
+            <img
+              src={brandLogoUrl}
+              alt={brandName}
+              className="h-9 w-9 shrink-0 rounded-xl object-contain"
+            />
+          ) : (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-purple-600">
+              <MessageSquare className="h-[18px] w-[18px] text-white" />
+            </div>
+          )}
+          <div className="min-w-0 leading-tight group-data-[collapsible=icon]:hidden">
+            <h2 className="truncate bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-base font-bold text-transparent">
+              {brandName}
             </h2>
-            <p className="text-xs text-muted-foreground truncate">SMS Marketing</p>
+            <p className="truncate text-[11px] text-muted-foreground">{brandSlogan}</p>
           </div>
         </div>
       </SidebarHeader>
 
       <SidebarContent>
-        {renderGroup("PRINCIPAL", mainItems)}
-        {adminItems.length > 0 && renderGroup("ADMINISTRAÇÃO", adminItems)}
-        {renderGroup("SISTEMA", settingsMenuItems)}
+        {renderGroup("PRINCIPAL", operationItems)}
+        {contaItems.length > 0 && renderGroup("CONTA", contaItems)}
+        {gestaoItems.length > 0 && renderGroup("ADMINISTRAÇÃO", gestaoItems)}
+        {renderGroup("SISTEMA", systemItems)}
       </SidebarContent>
     </Sidebar>
   );

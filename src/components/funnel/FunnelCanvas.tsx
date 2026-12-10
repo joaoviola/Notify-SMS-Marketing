@@ -25,6 +25,7 @@ import {
   useNodesState,
   useEdgesState,
   useReactFlow,
+  useUpdateNodeInternals,
   MarkerType,
   type Connection,
   type Edge,
@@ -47,11 +48,12 @@ import {
 import {
   MessageSquare, Timer, GitBranch, Play, Trash2, Save, Loader2, Plus,
   Maximize2, Minimize2, Eraser, Info, X, Link2Off, Wand2,
-  MoveHorizontal, MoveVertical, LayoutTemplate,
+  MoveHorizontal, MoveVertical, LayoutTemplate, Copy,
 } from "lucide-react";
 import { toast } from "sonner";
 import type {
-  CanvasDirection, CanvasEdge, CanvasNode, FormField, FunnelCanvas as CanvasData,
+  CanvasDirection, CanvasEdge, CanvasNode, EntrySource, FormField,
+  FunnelCanvas as CanvasData,
 } from "@/services/funnelApi";
 import { FUNNEL_TEMPLATES, relayoutCanvas } from "./funnelTemplates";
 import {
@@ -105,7 +107,8 @@ type NodeKind = keyof typeof NODE_META;
 const CanvasUiContext = createContext<{
   direction: CanvasDirection;
   onDeleteNode: (id: string) => void;
-}>({ direction: 'TB', onDeleteNode: () => {} });
+  onChangeEntrySource: (source: EntrySource) => void;
+}>({ direction: 'TB', onDeleteNode: () => {}, onChangeEntrySource: () => {} });
 
 const NODE_DEFAULTS: Record<NodeKind, Record<string, unknown>> = {
   startNode: {},
@@ -185,11 +188,20 @@ function useDeleteNode(id: string) {
   return useCallback(() => onDeleteNode(id), [onDeleteNode, id]);
 }
 
-function StartNode({ selected }: NodeProps) {
+const ENTRY_LABELS: Record<EntrySource, string> = {
+  form: 'Formulário',
+  webhook: 'Webhook',
+  both: 'Formulário + Webhook',
+};
+
+function StartNode({ data, selected }: NodeProps) {
   const pos = useHandlePositions();
+  const source = (data?.entrySource as EntrySource) ?? 'both';
+
   return (
     <NodeShell kind="startNode" selected={selected}>
-      <p className="text-gray-500">Inscrição no formulário</p>
+      <p className="text-gray-600">Entrada por</p>
+      <p className="font-semibold text-green-700">{ENTRY_LABELS[source]}</p>
       <Handle type="source" position={pos.source} style={handleStyle(NODE_META.startNode.accent)} />
     </NodeShell>
   );
@@ -284,7 +296,11 @@ interface FunnelCanvasProps {
   canvas: CanvasData;
   availableVariables: string[];
   direction: CanvasDirection;
-  onSave: (canvas: CanvasData, direction: CanvasDirection) => void;
+  entrySource: EntrySource;
+  /** Endereço público do formulário, mostrado ao configurar a entrada. */
+  formUrl?: string;
+  webhookUrl?: string;
+  onSave: (canvas: CanvasData, direction: CanvasDirection, entrySource: EntrySource) => void;
   /** Aplica um modelo pronto, trazendo também os campos sugeridos. */
   onApplyTemplate?: (canvas: CanvasData, fields: FormField[], templateName: string) => void;
   saving?: boolean;
@@ -292,9 +308,11 @@ interface FunnelCanvasProps {
 
 function FunnelCanvasInner({
   canvas, availableVariables, direction: initialDirection,
+  entrySource: initialEntrySource, formUrl, webhookUrl,
   onSave, onApplyTemplate, saving,
 }: FunnelCanvasProps) {
   const { screenToFlowPosition, fitView } = useReactFlow();
+  const updateNodeInternals = useUpdateNodeInternals();
 
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>(
     (canvas.nodes ?? []) as unknown as Node[],
@@ -307,6 +325,7 @@ function FunnelCanvasInner({
   const [confirmClear, setConfirmClear] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [direction, setDirection] = useState<CanvasDirection>(initialDirection ?? 'TB');
+  const [entrySource, setEntrySourceState] = useState<EntrySource>(initialEntrySource ?? 'both');
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const messageRef = useRef<HTMLTextAreaElement>(null);
 
@@ -316,6 +335,14 @@ function FunnelCanvasInner({
     () => nodes.find((n) => n.id === selectedId) ?? null,
     [nodes, selectedId],
   );
+
+  const setEntrySource = useCallback((source: EntrySource) => {
+    setEntrySourceState(source);
+    setNodes((nds) => nds.map((n) => (
+      n.type === 'startNode' ? { ...n, data: { ...n.data, entrySource: source } } : n
+    )));
+    setDirty(true);
+  }, [setNodes]);
 
   const removeNode = useCallback((id: string) => {
     setNodes((nds) => {
@@ -336,9 +363,16 @@ function FunnelCanvasInner({
   // Valor do contexto memoizado: muda só quando a direção muda, mantendo
   // a identidade dos nós estável para o React Flow conseguir medi-los.
   const canvasUi = useMemo(
-    () => ({ direction, onDeleteNode: removeNode }),
-    [direction, removeNode],
+    () => ({ direction, onDeleteNode: removeNode, onChangeEntrySource: setEntrySource }),
+    [direction, removeNode, setEntrySource],
   );
+
+  // O React Flow guarda a posição de cada ponto em cache. Ao trocar a direção
+  // os pontos mudam de lado, e sem este aviso as ligações continuam ancoradas
+  // nas coordenadas antigas — a seta aparece, mas não encosta nos pontos.
+  useEffect(() => {
+    updateNodeInternals(nodes.map((n) => n.id));
+  }, [direction, nodes, updateNodeInternals]);
 
   const onConnect = useCallback((connection: Connection) => {
     setEdges((eds) => {
@@ -514,6 +548,7 @@ function FunnelCanvasInner({
         edges: edges as unknown as CanvasEdge[],
       },
       direction,
+      entrySource,
     );
     setDirty(false);
   };
@@ -692,10 +727,66 @@ function FunnelCanvasInner({
                   </div>
                 </div>
               ) : selectedNode.type === 'startNode' ? (
-                <p className="text-xs text-gray-500">
-                  Toda pessoa que preenche o formulário começa por aqui. Ligue este bloco
-                  ao primeiro passo da automação.
-                </p>
+                <div className="space-y-3">
+                  <div>
+                    <Label className="text-xs">Por onde os contatos entram</Label>
+                    <Select
+                      value={entrySource}
+                      onValueChange={(v) => setEntrySource(v as EntrySource)}
+                    >
+                      <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="form">Só pelo formulário</SelectItem>
+                        <SelectItem value="webhook">Só por webhook</SelectItem>
+                        <SelectItem value="both">Formulário e webhook</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    <p className="text-[11px] text-gray-500 mt-1">
+                      As duas portas criam o contato no mesmo grupo do funil, sem duplicar
+                      quem já está dentro.
+                    </p>
+                  </div>
+
+                  {entrySource !== 'webhook' && formUrl && (
+                    <div>
+                      <Label className="text-[11px] text-gray-500">Endereço do formulário</Label>
+                      <div className="flex gap-1 mt-0.5">
+                        <Input readOnly value={formUrl} className="h-7 text-[10px] font-mono" />
+                        <Button
+                          type="button" size="icon" variant="outline" className="h-7 w-7 shrink-0"
+                          onClick={() => {
+                            navigator.clipboard.writeText(formUrl);
+                            toast.success('Link copiado');
+                          }}
+                        >
+                          <Copy className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  {entrySource !== 'form' && webhookUrl && (
+                    <div>
+                      <Label className="text-[11px] text-gray-500">Endereço do webhook</Label>
+                      <div className="flex gap-1 mt-0.5">
+                        <Input readOnly value={webhookUrl} className="h-7 text-[10px] font-mono" />
+                        <Button
+                          type="button" size="icon" variant="outline" className="h-7 w-7 shrink-0"
+                          onClick={() => {
+                            navigator.clipboard.writeText(webhookUrl);
+                            toast.success('Webhook copiado');
+                          }}
+                        >
+                          <Copy className="h-3 w-3" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-gray-500 pt-2 border-t">
+                    Ligue este bloco ao primeiro passo da automação.
+                  </p>
+                </div>
               ) : selectedNode.type === 'messageNode' ? (
                 <>
                   <div>

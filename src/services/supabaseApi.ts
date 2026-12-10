@@ -11,6 +11,9 @@ export interface UserProfile {
   phone?: string;
   ombala_token?: string;
   user_type: 'super_admin' | 'admin' | 'user';
+  /** O banco guarda como texto; os valores validos estao em StaffRole. */
+  staff_role?: string | null;
+  permissions?: string[];
   is_active: boolean;
   created_by?: string;
   created_at: string;
@@ -23,7 +26,7 @@ export interface Contact {
   name: string;
   phone: string;
   email?: string;
-  webhook_data?: any;
+  webhook_data?: Record<string, unknown>;
   webhook_event_type?: string;
   created_at: string;
   updated_at: string;
@@ -112,7 +115,7 @@ export const getUserProfile = async (): Promise<UserProfile | null> => {
 
 export const updateUserProfile = async (profile: Partial<UserProfile>): Promise<UserProfile> => {
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) throw new Error('Sessao expirada. Entre novamente.');
+  if (!user) throw new Error('Sessão expirada. Entre novamente.');
 
   // Campos controlados por RPC/trigger nao podem ir no update direto
   const { user_type, is_active, created_by, id, user_id, created_at, updated_at, ...safe } = profile as Record<string, unknown> & Partial<UserProfile>;
@@ -136,7 +139,7 @@ export const createUser = async (userData: {
   company_name?: string;
   phone?: string;
   user_type: 'admin' | 'user';
-}): Promise<{ user: any; profile: UserProfile }> => {
+}): Promise<{ user: { id: string; email?: string }; profile: UserProfile }> => {
   try {
     // Use an isolated auth client so creating a tenant user does not replace the admin session
     const isolatedAuthClient = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
@@ -172,32 +175,14 @@ export const createUser = async (userData: {
 
     if (profileError || !profileData) {
       throw new Error(
-        profileError?.message || 'Nao foi possivel configurar o perfil do usuario',
+        profileError?.message || 'Não foi possível configurar o perfil do usuário',
       );
     }
     return { user: authData.user, profile: profileData as UserProfile };
   } catch (error) {
     console.error('Error creating user:', error);
     // Propaga a mensagem real: antes a UI mostrava sempre "Erro ao criar usuario"
-    throw new Error((error as Error).message || 'Erro ao criar usuario');
-  }
-};
-
-export const getAllUsers = async (): Promise<UserProfile[]> => {
-  try {
-    const { data, error } = await supabase
-      .from('profiles')
-      .select('*')
-      .order('created_at', { ascending: false });
-
-    if (error) {
-      console.error('Error fetching users:', error);
-      return [];
-    }
-    return data || [];
-  } catch (error) {
-    console.error('Error in getAllUsers:', error);
-    return [];
+    throw new Error((error as Error).message || 'Erro ao criar usuário');
   }
 };
 
@@ -248,30 +233,6 @@ export const isSuperAdmin = async (): Promise<boolean> => {
   } catch (error) {
     console.error('Error checking super admin status:', error);
     return false;
-  }
-};
-
-// SMS Messages functions
-export const getSMSMessages = async (page: number = 0, limit: number = 50): Promise<{ data: SMSMessage[]; count: number }> => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return { data: [], count: 0 };
-
-    const { data, error, count } = await supabase
-      .from('sms_messages')
-      .select('*', { count: 'exact' })
-      .eq('user_id', user.id)
-      .order('created_at', { ascending: false })
-      .range(page * limit, (page + 1) * limit - 1);
-
-    if (error) {
-      console.error('Error fetching SMS messages:', error);
-      return { data: [], count: 0 };
-    }
-    return { data: data || [], count: count || 0 };
-  } catch (error) {
-    console.error('Error in getSMSMessages:', error);
-    return { data: [], count: 0 };
   }
 };
 
@@ -507,7 +468,7 @@ export const getContactsByGroup = async (groupId: string): Promise<Contact[]> =>
       console.error('Error fetching contacts by group:', error);
       return [];
     }
-    return data?.map((item: any) => item.contacts).filter(Boolean) || [];
+    return data?.map((item) => item.contacts).filter(Boolean) || [];
   } catch (error) {
     console.error('Error in getContactsByGroup:', error);
     return [];
@@ -793,13 +754,6 @@ export const getMessageStats = async (days?: number): Promise<MessageStats> => {
     : 0;
 
   return stats;
-};
-
-/** Apaga todas as mensagens de um envio em lote. */
-export const deleteSMSBatch = async (batchId: string): Promise<boolean> => {
-  const { error } = await supabase.from('sms_messages').delete().eq('batch_id', batchId);
-  if (error) throw new Error(error.message);
-  return true;
 };
 
 /** Exclusao em massa de contatos, com verificacao de posse no servidor. */

@@ -39,13 +39,13 @@ import {
 const MATCH_LABELS: Record<KeywordMatchType, string> = {
   contains: "Contem",
   word: "Palavra exata",
-  regex: "Expressao regular",
+  regex: "Expressão regular",
 };
 
 const MATCH_HINTS: Record<KeywordMatchType, string> = {
   contains: "Bloqueia se o termo aparecer em qualquer parte do texto. Bom para frases.",
-  word: "Bloqueia apenas a palavra inteira — 'aposta' nao pega 'apostila'.",
-  regex: "Para padroes avancados. Use com cuidado: um padrao amplo bloqueia tudo.",
+  word: "Bloqueia apenas a palavra inteira — 'aposta' não pega 'apostila'.",
+  regex: "Para padrões avançados. Use com cuidado: um padrão amplo bloqueia tudo.",
 };
 
 const EMPTY_FORM = {
@@ -98,7 +98,7 @@ function KeywordDialog({
         <DialogHeader>
           <DialogTitle>{editing ? "Editar palavra bloqueada" : "Nova palavra bloqueada"}</DialogTitle>
           <DialogDescription>
-            Mensagens que correspondam a este termo serao recusadas pelo servidor.
+            Mensagens que correspondam a este termo serão recusadas pelo servidor.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -111,7 +111,7 @@ function KeywordDialog({
               placeholder="golpe"
             />
             <p className="text-xs text-gray-500 mt-1">
-              Acentos e maiusculas sao ignorados na comparacao.
+              Acentos e maiúsculas são ignorados na comparacao.
             </p>
           </div>
 
@@ -146,7 +146,7 @@ function KeywordDialog({
               <p className="text-xs text-gray-500 mt-1">
                 {form.severity === 'block'
                   ? 'A mensagem e recusada e registada na auditoria.'
-                  : 'O envio continua, mas o usuario ve um aviso.'}
+                  : 'O envio continua, mas o usuário vê um aviso.'}
               </p>
             </div>
           </div>
@@ -168,14 +168,14 @@ function KeywordDialog({
               rows={2}
               value={form.notes}
               onChange={(e) => setForm((p) => ({ ...p, notes: e.target.value }))}
-              placeholder="Por que este termo esta na lista"
+              placeholder="Por que este termo está na lista"
             />
           </div>
 
           <div className="flex items-center justify-between rounded-lg border p-3">
             <div>
               <Label htmlFor="kw-active" className="cursor-pointer">Regra ativa</Label>
-              <p className="text-xs text-gray-500">Regras inativas nao sao avaliadas.</p>
+              <p className="text-xs text-gray-500">Regras inativas não são avaliadas.</p>
             </div>
             <Switch
               id="kw-active"
@@ -194,7 +194,7 @@ function KeywordDialog({
                 try {
                   new RegExp(form.keyword);
                 } catch {
-                  return toast.error("Expressao regular invalida");
+                  return toast.error("Expressão regular inválida");
                 }
               }
               saveMutation.mutate();
@@ -224,7 +224,7 @@ function BulkImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
     onSuccess: (count) => {
       toast.success(
         count === 0
-          ? "Nenhuma palavra nova: todas ja estavam na lista."
+          ? "Nenhuma palavra nova: todas já estavam na lista."
           : `${count} palavra(s) adicionada(s).`,
       );
       setText("");
@@ -242,7 +242,7 @@ function BulkImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
         <DialogHeader>
           <DialogTitle>Importar lista de palavras</DialogTitle>
           <DialogDescription>
-            Uma palavra ou frase por linha. Duplicadas sao ignoradas.
+            Uma palavra ou frase por linha. Duplicadas são ignoradas.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4">
@@ -250,7 +250,7 @@ function BulkImportDialog({ open, onOpenChange }: { open: boolean; onOpenChange:
             rows={8}
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={"golpe\nfraude\ndinheiro facil"}
+            placeholder={"golpe\nfraude\ndinheiro fácil"}
             className="font-mono text-sm"
           />
           <p className="text-xs text-gray-500">{lineCount} termo(s) detectado(s)</p>
@@ -317,7 +317,7 @@ function TesterCard() {
           Testar uma mensagem
         </CardTitle>
         <CardDescription>
-          Roda a mesma validacao que o servidor aplica no envio.
+          Roda a mesma validação que o servidor aplica no envio.
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
@@ -392,7 +392,7 @@ function AuditTab() {
         ) : logs.length === 0 ? (
           <div className="py-10 text-center text-gray-500">
             <CheckCircle2 className="h-10 w-10 mx-auto mb-2 opacity-40" />
-            <p>Nenhuma mensagem foi bloqueada ate agora</p>
+            <p>Nenhuma mensagem foi bloqueada até agora</p>
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -543,7 +543,7 @@ export function BlockedKeywords() {
           <AlertTitle>Bloqueio desativado globalmente</AlertTitle>
           <AlertDescription className="flex items-center justify-between gap-4 flex-wrap">
             <span>
-              As regras abaixo nao estao a ser aplicadas. Nenhuma mensagem sera barrada
+              As regras abaixo não estão a ser aplicadas. Nenhuma mensagem será barrada
               enquanto isto estiver desligado.
             </span>
             <Button
@@ -628,7 +628,7 @@ export function BlockedKeywords() {
                             <TableHead>Severidade</TableHead>
                             <TableHead>Categoria</TableHead>
                             <TableHead>Ativa</TableHead>
-                            <TableHead className="text-right">Acoes</TableHead>
+                            <TableHead className="text-right">Ações</TableHead>
                           </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -692,18 +692,18 @@ export function BlockedKeywords() {
               <TesterCard />
               <Card className="border-0 shadow-lg bg-blue-50/60">
                 <CardContent className="pt-6 text-xs text-blue-900 space-y-2">
-                  <p className="font-medium">Como a validacao funciona</p>
+                  <p className="font-medium">Como a validação funciona</p>
                   <ul className="list-disc list-inside space-y-1">
-                    <li>Acentos e maiusculas sao ignorados: "fraúde" casa com "fraude".</li>
+                    <li>Acentos e maiúsculas são ignorados: "fraúde" casa com "fraude".</li>
                     <li>
-                      Tentativas de fuga por separadores sao detectadas: "g-o-l-p-e"
-                      tambem bloqueia.
+                      Tentativas de fuga por separadores são detectadas: "g-o-l-p-e"
+                      também bloqueia.
                     </li>
                     <li>
-                      A validacao corre no servidor em todo envio — manual, agendado ou
-                      por webhook. Nao ha como contornar pelo navegador.
+                      A validação corre no servidor em todo envio — manual, agendado ou
+                      por webhook. Não ha como contornar pelo navegador.
                     </li>
-                    <li>Esta lista nao e visivel para usuarios comuns.</li>
+                    <li>Está lista não e visível para usuários comuns.</li>
                   </ul>
                 </CardContent>
               </Card>

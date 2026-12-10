@@ -17,7 +17,7 @@ const STATUS_LABELS: Record<string, string> = {
   queued: "Na fila",
   sent: "Enviada",
   delivered: "Entregue",
-  undelivered: "Nao entregue",
+  undelivered: "Não entregue",
   failed: "Falhou",
   scheduled: "Agendada",
   blocked: "Bloqueada",
@@ -111,7 +111,7 @@ export function Dashboard() {
       loading: loadingSenders,
     },
     {
-      title: "Creditos",
+      title: "Créditos",
       value: balance.toLocaleString('pt-BR'),
       change: settings?.enforce_credits ? "controle ativo" : "controle desativado",
       icon: CreditCard,
@@ -135,7 +135,7 @@ export function Dashboard() {
         <div>
           <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
           <p className="text-gray-600 mt-1">
-            Visao geral da plataforma — dados reais das suas mensagens
+            Visão geral da plataforma — dados reais das suas mensagens
           </p>
         </div>
         <Button onClick={refreshAll} variant="outline" className="flex items-center gap-2">
@@ -232,7 +232,7 @@ export function Dashboard() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Send className="h-5 w-5 text-purple-600" />
-                Relatorio de Status
+                Relatório de Status
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -276,7 +276,7 @@ export function Dashboard() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-base">
                   <Calendar className="h-4 w-4 text-purple-600" />
-                  Proximos Agendamentos
+                  Próximos Agendamentos
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-2">

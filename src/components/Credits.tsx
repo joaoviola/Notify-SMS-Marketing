@@ -50,7 +50,7 @@ export function Credits() {
     {
       title: "Saldo Atual",
       value: balance,
-      caption: "creditos disponiveis",
+      caption: "créditos disponíveis",
       icon: CreditCard,
       loading: loadingBalance,
       box: "from-blue-50 to-blue-100",
@@ -89,8 +89,8 @@ export function Credits() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900">Creditos</h1>
-          <p className="text-gray-600 mt-1">Saldo e historico de consumo do seu tenant</p>
+          <h1 className="text-3xl font-bold text-gray-900">Créditos</h1>
+          <p className="text-gray-600 mt-1">Saldo e histórico de consumo do seu tenant</p>
         </div>
         <Button onClick={refresh} variant="outline" className="flex items-center gap-2">
           <RefreshCw className="h-4 w-4" />
@@ -101,10 +101,10 @@ export function Credits() {
       {settings?.enforce_credits === false && (
         <Alert>
           <Info className="h-4 w-4" />
-          <AlertTitle>Controle de creditos desativado</AlertTitle>
+          <AlertTitle>Controle de créditos desativado</AlertTitle>
           <AlertDescription>
-            O super admin desativou a cobranca por creditos, portanto os envios nao
-            consomem saldo. O historico abaixo continua registando os ajustes manuais.
+            O super admin desativou a cobrança por créditos, portanto os envios não
+            consomem saldo. O histórico abaixo continua registando os ajustes manuais.
           </AlertDescription>
         </Alert>
       )}
@@ -138,7 +138,7 @@ export function Credits() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <CreditCard className="h-5 w-5 text-blue-600" />
-            Historico de Creditos
+            Histórico de Créditos
             {loadingLogs && (
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 ml-2" />
             )}
@@ -160,9 +160,9 @@ export function Credits() {
           ) : creditLogs.length === 0 ? (
             <div className="text-center py-8 text-gray-500">
               <CreditCard className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-              <p>Nenhuma movimentacao de creditos</p>
+              <p>Nenhuma movimentação de créditos</p>
               <p className="text-sm mt-1">
-                O super admin pode creditar o seu tenant na secao de Usuarios.
+                O super admin pode creditar o seu tenant na seção de Usuários.
               </p>
             </div>
           ) : (
@@ -176,7 +176,7 @@ export function Credits() {
                   >
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-gray-900 truncate">
-                        {log.change_reason || 'Movimentacao de creditos'}
+                        {log.change_reason || 'Movimentação de créditos'}
                       </p>
                       <p className="text-xs text-gray-500">
                         {new Date(log.created_at).toLocaleString('pt-BR')}

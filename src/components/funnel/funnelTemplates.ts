@@ -164,7 +164,7 @@ export const FUNNEL_TEMPLATES: FunnelTemplate[] = [
     ]),
   },
   {
-    id: 'confirmacao-evento',
+    id: 'confirmação-evento',
     name: 'Confirmação de presença',
     description: 'Confirma a inscrição e lembra na véspera e no dia.',
     badge: '📅',

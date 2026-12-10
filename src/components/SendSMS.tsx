@@ -20,6 +20,7 @@ import {
 } from "@/services/smsApi";
 import { checkMessageKeywords, getSystemSettings } from "@/services/adminApi";
 import { getContactGroups, getContactsByGroup, type ContactGroup } from "@/services/supabaseApi";
+import { useAuth } from "@/hooks/useAuth";
 
 /** Segmentos SMS: GSM-7 cabe 160 chars; com acentos/emoji cai para 70 (UCS-2). */
 function countSegments(text: string): number {
@@ -45,6 +46,9 @@ export function SendSMS() {
   const [checkingMessage, setCheckingMessage] = useState(false);
 
   const queryClient = useQueryClient();
+  const { profile } = useAuth();
+  // Só o super admin configura o provedor; para os demais é "falar com o suporte"
+  const isSuperAdmin = profile?.user_type === 'super_admin';
 
   const { data: approvedSenders = [], isLoading: loadingSenders } = useQuery({
     queryKey: ['approved-senders'],
@@ -202,8 +206,8 @@ export function SendSMS() {
     if (recipientCount === 0) {
       return toast.error(
         useManualRecipients
-          ? "Digite pelo menos um numero"
-          : "Os grupos selecionados nao possuem contatos",
+          ? "Digite pelo menos um número"
+          : "Os grupos selecionados não possuem contatos",
       );
     }
     if (isScheduled && !scheduledDate) return toast.error("Escolha a data e hora do agendamento");
@@ -227,16 +231,17 @@ export function SendSMS() {
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Enviar SMS</h1>
-        <p className="text-gray-600 mt-1">Envio via Twilio com validacao de conteudo e remetente</p>
+        <p className="text-gray-600 mt-1">Envio com validação de conteúdo e remetente</p>
       </div>
 
       {providerReady === false && (
         <Alert variant="destructive">
           <ShieldAlert className="h-4 w-4" />
-          <AlertTitle>Twilio nao configurado</AlertTitle>
+          <AlertTitle>Envio não habilitado</AlertTitle>
           <AlertDescription>
-            Nenhuma credencial Twilio ativa foi encontrada. Configure o Account SID e o Auth
-            Token em <strong>Configuracoes</strong> antes de enviar.
+            {isSuperAdmin
+              ? 'Nenhuma credencial de provedor ativa. Configure em Configurações → Provedor.'
+              : 'A sua conta ainda não está habilitada para enviar. Abra um chamado em Suporte.'}
           </AlertDescription>
         </Alert>
       )}
@@ -331,7 +336,7 @@ export function SendSMS() {
               {!hasBlockedWords && warnWords.length > 0 && (
                 <Alert>
                   <AlertTriangle className="h-4 w-4" />
-                  <AlertTitle>Termos sob atencao</AlertTitle>
+                  <AlertTitle>Termos sob atenção</AlertTitle>
                   <AlertDescription>
                     <span>O envio e permitido, mas estes termos costumam reduzir a entrega:</span>
                     <div className="flex flex-wrap gap-1 mt-2">
@@ -357,7 +362,7 @@ export function SendSMS() {
                     />
                     <Label htmlFor="manual" className="flex items-center gap-1 cursor-pointer">
                       <Phone className="h-4 w-4" />
-                      Numeros Manuais
+                      Números Manuais
                     </Label>
                   </div>
                   <div className="flex items-center space-x-2">
@@ -382,12 +387,12 @@ export function SendSMS() {
                       id="recipients"
                       value={recipients}
                       onChange={(e) => setRecipients(e.target.value)}
-                      placeholder="Numeros separados por virgula (ex: +5511999998888, 11988887777)"
+                      placeholder="Números separados por virgula (ex: +5511999998888, 11988887777)"
                       rows={3}
                       className="resize-none"
                     />
                     <p className="text-xs text-gray-500">
-                      Numeros sem codigo de pais recebem +{settings?.default_country_code ?? '55'} automaticamente.
+                      Números sem código de país recebem +{settings?.default_country_code ?? '55'} automaticamente.
                     </p>
                   </>
                 ) : (
@@ -398,7 +403,7 @@ export function SendSMS() {
                       <div className="text-center py-4 text-gray-500">
                         <Group className="h-8 w-8 mx-auto mb-2 opacity-50" />
                         <p>Nenhum grupo encontrado</p>
-                        <p className="text-sm">Crie grupos na secao "Contatos"</p>
+                        <p className="text-sm">Crie grupos na seção "Contatos"</p>
                       </div>
                     ) : (
                       <div className="grid grid-cols-2 gap-2 max-h-40 overflow-y-auto border rounded p-2">
@@ -425,7 +430,7 @@ export function SendSMS() {
                       <div className="text-sm text-gray-600">
                         <strong>Grupos:</strong> {selectedGroupsNames}
                         <br />
-                        <strong>Contatos unicos:</strong> {groupContacts.length}
+                        <strong>Contatos únicos:</strong> {groupContacts.length}
                       </div>
                     )}
                   </div>
@@ -478,7 +483,7 @@ export function SendSMS() {
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Users className="h-5 w-5 text-green-600" />
-                Creditos
+                Créditos
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -488,8 +493,8 @@ export function SendSMS() {
                 </div>
                 <p className="text-sm text-gray-600">
                   {settings?.enforce_credits
-                    ? "creditos disponiveis"
-                    : "controle de creditos desativado"}
+                    ? "créditos disponíveis"
+                    : "controle de créditos desativado"}
                 </p>
               </div>
               {creditsShort && (
@@ -523,14 +528,14 @@ export function SendSMS() {
               </div>
               <div className="pt-2 border-t flex justify-between font-medium">
                 <span>Custo estimado:</span>
-                <span className="text-blue-600">{estimatedCost.toLocaleString('pt-BR')} creditos</span>
+                <span className="text-blue-600">{estimatedCost.toLocaleString('pt-BR')} créditos</span>
               </div>
               <div className="pt-2 border-t space-y-1">
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   {hasBlockedWords
                     ? <ShieldAlert className="h-3 w-3 text-red-500" />
                     : <CheckCircle2 className="h-3 w-3 text-green-500" />}
-                  Conteudo {hasBlockedWords ? "bloqueado" : "aprovado"}
+                  Conteúdo {hasBlockedWords ? "bloqueado" : "aprovado"}
                 </div>
                 <div className="flex items-center gap-2 text-xs text-gray-600">
                   {noSenders
@@ -542,7 +547,7 @@ export function SendSMS() {
                   {providerReady
                     ? <CheckCircle2 className="h-3 w-3 text-green-500" />
                     : <ShieldAlert className="h-3 w-3 text-red-500" />}
-                  Twilio {providerReady ? "conectado" : "nao configurado"}
+                  Envio {providerReady ? "habilitado" : "não habilitado"}
                 </div>
               </div>
             </CardContent>
@@ -555,8 +560,8 @@ export function SendSMS() {
               </p>
               <p>
                 O envio passa pelo servidor: a mensagem e validada contra a lista de palavras
-                proibidas, o remetente precisa estar aprovado e so depois a Twilio e acionada.
-                O status de entrega chega por webhook e aparece em Mensagens.
+                proibidas, o remetente precisa estar aprovado e só depois a mensagem sai.
+                O status de entrega aparece em Mensagens assim que a operadora confirma.
               </p>
             </CardContent>
           </Card>

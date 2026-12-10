@@ -9,7 +9,7 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Loader2, CheckCircle2, CalendarX, SearchX, AlertCircle, Clock,
-  Construction, ArrowRight, ArrowLeft, ShieldCheck,
+  Construction, ArrowRight, ArrowLeft, ShieldCheck, Check,
 } from "lucide-react";
 import {
   getPublicFunnel, submitFunnelForm,
@@ -38,7 +38,14 @@ export default function PublicFunnelForm() {
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [honeypot, setHoneypot] = useState("");
+  // Pausa curta ao trocar de etapa: da a sensacao de navegacao em vez de o
+  // conteudo simplesmente piscar no lugar.
+  const [navigating, setNavigating] = useState(false);
   const openedAt = useRef(Date.now());
+  const navTimer = useRef<number>();
+
+  // Nao deixa o timer da transicao rodar depois de a pagina sair
+  useEffect(() => () => window.clearTimeout(navTimer.current), []);
 
   const { data: funnel, isLoading, isError } = useQuery({
     queryKey: ['public-funnel', slug],
@@ -63,8 +70,15 @@ export default function PublicFunnelForm() {
     if (funnel && !funnel.closed) trackView();
   }, [funnel, trackView]);
 
-  const steps: FormStep[] = funnel?.form_steps?.length ? funnel.form_steps : [];
-  const allFields: FormField[] = funnel?.form_fields ?? [];
+  // Memoizados para o useMemo de baixo não recalcular a cada render
+  const steps = useMemo<FormStep[]>(
+    () => (funnel?.form_steps?.length ? funnel.form_steps : []),
+    [funnel?.form_steps],
+  );
+  const allFields = useMemo<FormField[]>(
+    () => funnel?.form_fields ?? [],
+    [funnel?.form_fields],
+  );
   const multiStep = steps.length > 0;
 
   const currentFields = useMemo(() => {
@@ -80,13 +94,24 @@ export default function PublicFunnelForm() {
     (f) => f.required && !(values[f.key] ?? '').trim(),
   );
 
+  /** Troca de etapa com a transicao curta. */
+  const goToStep = (target: number) => {
+    setError(null);
+    setNavigating(true);
+    navTimer.current = window.setTimeout(() => {
+      setStepIndex(Math.max(0, Math.min(target, steps.length - 1)));
+      setNavigating(false);
+      // Volta ao topo do cartao, como num assistente de verdade
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 320);
+  };
+
   const goNext = () => {
     if (missingHere.length > 0) {
       setError(`Preencha: ${missingHere.map((f) => f.label).join(', ')}`);
       return;
     }
-    setError(null);
-    setStepIndex((i) => Math.min(i + 1, steps.length - 1));
+    goToStep(stepIndex + 1);
   };
 
   const handleSubmit = async (event: React.FormEvent) => {
@@ -194,7 +219,7 @@ export default function PublicFunnelForm() {
       archived: {
         icon: CalendarX,
         title: 'Formulário arquivado',
-        text: 'Esta campanha foi encerrada e não aceita mais inscrições.',
+        text: 'Está campanha foi encerrada e não aceita mais inscrições.',
       },
       not_started: {
         icon: Clock,
@@ -234,7 +259,7 @@ export default function PublicFunnelForm() {
         brand={funnel.form_brand}
         logoUrl={funnel.form_logo_url}
         title={funnel.form_success_message || 'Inscrição recebida!'}
-        text="Você pode fechar esta página."
+        text="Você pode fechar está página."
       />
     );
   }
@@ -275,35 +300,72 @@ export default function PublicFunnelForm() {
     </div>
   );
 
-  const progress = multiStep ? ((stepIndex + 1) / steps.length) * 100 : 100;
-
   const formBody = (
     <form onSubmit={handleSubmit} className="space-y-5">
       {multiStep && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs" style={{ color: mutedColor }}>
-            <span className="font-semibold" style={{ color: accent }}>
-              {steps[stepIndex]?.title}
-            </span>
-            <span>Etapa {stepIndex + 1} de {steps.length}</span>
+        <div className="space-y-4">
+          {/* Trilha numerada: mostra onde esta, o que ja passou e o que falta */}
+          <div className="flex items-center">
+            {steps.map((step, i) => {
+              const concluida = i < stepIndex;
+              const atual = i === stepIndex;
+              return (
+                <div key={step.title ?? i} className="flex flex-1 items-center last:flex-none">
+                  <button
+                    type="button"
+                    // Voltar e livre; avancar continua passando pela validacao
+                    disabled={i > stepIndex || navigating}
+                    onClick={() => i < stepIndex && goToStep(i)}
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold transition-all disabled:cursor-default"
+                    style={{
+                      borderColor: concluida || atual ? accent : '#e2e8f0',
+                      backgroundColor: concluida ? accent : 'transparent',
+                      color: concluida ? buttonText : atual ? accent : mutedColor,
+                      transform: atual ? 'scale(1.1)' : 'none',
+                    }}
+                    aria-current={atual ? 'step' : undefined}
+                    aria-label={step.title ?? `Etapa ${i + 1}`}
+                  >
+                    {concluida ? <Check className="h-3.5 w-3.5" /> : i + 1}
+                  </button>
+                  {i < steps.length - 1 && (
+                    <span
+                      className="mx-1.5 h-0.5 flex-1 rounded-full transition-all duration-300"
+                      style={{ backgroundColor: concluida ? accent : '#e2e8f0' }}
+                    />
+                  )}
+                </div>
+              );
+            })}
           </div>
-          <div className="h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: '#e2e8f0' }}>
-            <div
-              className="h-full rounded-full transition-all duration-300"
-              style={{ width: `${progress}%`, backgroundColor: accent }}
-            />
-          </div>
-          {steps[stepIndex]?.description && (
-            <p className="text-sm" style={{ color: mutedColor }}>
-              {steps[stepIndex].description}
+
+          <div>
+            <p className="text-xs font-medium" style={{ color: mutedColor }}>
+              Etapa {stepIndex + 1} de {steps.length}
             </p>
-          )}
+            <h2 className="text-lg font-semibold leading-snug" style={{ color: textColor }}>
+              {steps[stepIndex]?.title}
+            </h2>
+            {steps[stepIndex]?.description && (
+              <p className="mt-0.5 text-sm" style={{ color: mutedColor }}>
+                {steps[stepIndex].description}
+              </p>
+            )}
+          </div>
         </div>
       )}
 
-      <div className="space-y-4">
-        {currentFields.map(renderField)}
-      </div>
+      {navigating ? (
+        <div className="flex flex-col items-center justify-center gap-2 py-12">
+          <Loader2 className="h-6 w-6 animate-spin" style={{ color: accent }} />
+          <p className="text-xs" style={{ color: mutedColor }}>Um instante...</p>
+        </div>
+      ) : (
+        // A key reinicia a animacao a cada etapa
+        <div key={stepIndex} className="funnel-step space-y-4">
+          {currentFields.map(renderField)}
+        </div>
+      )}
 
       {/* Campo isca: invisível para pessoas, preenchido por robôs */}
       <input
@@ -331,16 +393,18 @@ export default function PublicFunnelForm() {
         {multiStep && stepIndex > 0 && (
           <button
             type="button"
-            onClick={() => { setError(null); setStepIndex((i) => i - 1); }}
-            className="px-4 py-3 border font-medium transition-opacity hover:opacity-80"
+            disabled={navigating}
+            onClick={() => goToStep(stepIndex - 1)}
+            className="px-4 py-3 border font-medium transition-opacity hover:opacity-80 disabled:opacity-50"
             style={{ borderRadius: radius, color: mutedColor, borderColor: '#e2e8f0' }}
+            aria-label="Voltar"
           >
             <ArrowLeft className="h-4 w-4" />
           </button>
         )}
         <button
           type="submit"
-          disabled={submitting}
+          disabled={submitting || navigating}
           className="flex-1 px-4 py-3 font-semibold text-[15px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: accent, color: buttonText, borderRadius: radius }}
         >
@@ -351,7 +415,7 @@ export default function PublicFunnelForm() {
       </div>
 
       <p className="text-[11px] text-center leading-relaxed" style={{ color: mutedColor }}>
-        Ao enviar, você concorda em receber mensagens SMS sobre esta campanha.
+        Ao enviar, você concorda em receber mensagens SMS sobre está campanha.
         Seus dados são usados apenas para esse contato.
       </p>
     </form>

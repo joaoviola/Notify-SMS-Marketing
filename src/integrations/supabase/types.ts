@@ -23,7 +23,21 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "blocked_keywords": {
+            "api_keys": {
+                  Row: {
+                    "created_at": string,"id": string,"is_active": boolean,"key_hash": string,"key_prefix": string,"last_used_at": string | null,"name": string,"request_count": number,"revoked_at": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"key_hash": string,"key_prefix": string,"last_used_at"?: string | null,"name": string,"request_count"?: number,"revoked_at"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"is_active"?: boolean,"key_hash"?: string,"key_prefix"?: string,"last_used_at"?: string | null,"name"?: string,"request_count"?: number,"revoked_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"blocked_keywords": {
                   Row: {
                     "category": string | null,"created_at": string,"created_by": string | null,"id": string,"is_active": boolean,"keyword": string,"match_type": string,"notes": string | null,"severity": string,"updated_at": string
                   }
@@ -225,14 +239,14 @@ isOneToOne: false
                   ]
                 },"funnels": {
                   Row: {
-                    "active_weekdays": (number)[] | null,"canvas": NonNullable<Json>,"canvas_direction": string,"contact_group_id": string | null,"created_at": string,"description": string | null,"ends_at": string | null,"form_banner_url": string | null,"form_brand": string | null,"form_description": string | null,"form_fields": NonNullable<Json>,"form_layout": string,"form_logo_url": string | null,"form_primary_color": string | null,"form_steps": NonNullable<Json>,"form_success_message": string | null,"form_theme": NonNullable<Json>,"form_title": string | null,"id": string,"max_submissions_per_session": number,"name": string,"send_window_end": string | null,"send_window_start": string | null,"sender_name": string | null,"slug": string,"starts_at": string | null,"status": string,"submission_window_minutes": number,"tracking": NonNullable<Json>,"updated_at": string,"user_id": string,"webhook_token": string | null
+                    "active_weekdays": (number)[] | null,"canvas": NonNullable<Json>,"canvas_direction": string,"contact_group_id": string | null,"created_at": string,"description": string | null,"ends_at": string | null,"entry_source": string,"form_banner_url": string | null,"form_brand": string | null,"form_description": string | null,"form_fields": NonNullable<Json>,"form_layout": string,"form_logo_url": string | null,"form_primary_color": string | null,"form_steps": NonNullable<Json>,"form_success_message": string | null,"form_theme": NonNullable<Json>,"form_title": string | null,"id": string,"max_submissions_per_session": number,"name": string,"send_window_end": string | null,"send_window_start": string | null,"sender_name": string | null,"slug": string,"starts_at": string | null,"status": string,"submission_window_minutes": number,"tracking": NonNullable<Json>,"updated_at": string,"user_id": string,"webhook_token": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name": string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug": string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"webhook_token"?: string | null
+                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"entry_source"?: string,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name": string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug": string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id": string,"webhook_token"?: string | null
                   }
                   Update: {
-                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name"?: string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug"?: string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"webhook_token"?: string | null
+                    "active_weekdays"?: (number)[] | null,"canvas"?: NonNullable<Json>,"canvas_direction"?: string,"contact_group_id"?: string | null,"created_at"?: string,"description"?: string | null,"ends_at"?: string | null,"entry_source"?: string,"form_banner_url"?: string | null,"form_brand"?: string | null,"form_description"?: string | null,"form_fields"?: NonNullable<Json>,"form_layout"?: string,"form_logo_url"?: string | null,"form_primary_color"?: string | null,"form_steps"?: NonNullable<Json>,"form_success_message"?: string | null,"form_theme"?: NonNullable<Json>,"form_title"?: string | null,"id"?: string,"max_submissions_per_session"?: number,"name"?: string,"send_window_end"?: string | null,"send_window_start"?: string | null,"sender_name"?: string | null,"slug"?: string,"starts_at"?: string | null,"status"?: string,"submission_window_minutes"?: number,"tracking"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string,"webhook_token"?: string | null
                   }
                   Relationships: [
                     {
@@ -240,6 +254,26 @@ isOneToOne: false
       columns: ["contact_group_id"]
 isOneToOne: false
       referencedRelation: "contact_groups"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"license_requests": {
+                  Row: {
+                    "contact_phone": string | null,"created_at": string,"granted_credits": number | null,"id": string,"note": string | null,"plan_id": string | null,"requested_credits": number | null,"review_notes": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "contact_phone"?: string | null,"created_at"?: string,"granted_credits"?: number | null,"id"?: string,"note"?: string | null,"plan_id"?: string | null,"requested_credits"?: number | null,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "contact_phone"?: string | null,"created_at"?: string,"granted_credits"?: number | null,"id"?: string,"note"?: string | null,"plan_id"?: string | null,"requested_credits"?: number | null,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "license_requests_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
       referencedColumns: ["id"]
     }
                   ]
@@ -257,16 +291,30 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"profiles": {
+                },"plans": {
                   Row: {
-                    "company_name": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"id": string,"is_active": boolean,"ombala_token": string | null,"phone": string | null,"updated_at": string,"user_id": string,"user_type": Database["public"]['Enums']["user_type"]
+                    "billing_period": string,"created_at": string,"currency": string,"description": string | null,"features": (string)[],"id": string,"included_credits": number,"is_active": boolean,"is_public": boolean,"limits": NonNullable<Json>,"name": string,"price": number,"slug": string,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "company_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"ombala_token"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id": string,"user_type"?: Database["public"]['Enums']["user_type"]
+                    "billing_period"?: string,"created_at"?: string,"currency"?: string,"description"?: string | null,"features"?: (string)[],"id"?: string,"included_credits"?: number,"is_active"?: boolean,"is_public"?: boolean,"limits"?: NonNullable<Json>,"name": string,"price"?: number,"slug": string,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "company_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"ombala_token"?: string | null,"phone"?: string | null,"updated_at"?: string,"user_id"?: string,"user_type"?: Database["public"]['Enums']["user_type"]
+                    "billing_period"?: string,"created_at"?: string,"currency"?: string,"description"?: string | null,"features"?: (string)[],"id"?: string,"included_credits"?: number,"is_active"?: boolean,"is_public"?: boolean,"limits"?: NonNullable<Json>,"name"?: string,"price"?: number,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"profiles": {
+                  Row: {
+                    "company_name": string | null,"created_at": string,"created_by": string | null,"full_name": string | null,"id": string,"is_active": boolean,"ombala_token": string | null,"permissions": (string)[],"phone": string | null,"staff_role": string | null,"updated_at": string,"user_id": string,"user_type": Database["public"]['Enums']["user_type"]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"ombala_token"?: string | null,"permissions"?: (string)[],"phone"?: string | null,"staff_role"?: string | null,"updated_at"?: string,"user_id": string,"user_type"?: Database["public"]['Enums']["user_type"]
+                  }
+                  Update: {
+                    "company_name"?: string | null,"created_at"?: string,"created_by"?: string | null,"full_name"?: string | null,"id"?: string,"is_active"?: boolean,"ombala_token"?: string | null,"permissions"?: (string)[],"phone"?: string | null,"staff_role"?: string | null,"updated_at"?: string,"user_id"?: string,"user_type"?: Database["public"]['Enums']["user_type"]
                   }
                   Relationships: [
                     
@@ -305,16 +353,50 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"system_settings": {
+                },"support_messages": {
                   Row: {
-                    "default_country_code": string,"default_provider": string,"enforce_credits": boolean,"id": boolean,"keyword_blocking_enabled": boolean,"require_sender_approval": boolean,"updated_at": string,"updated_by": string | null
+                    "author_id": string,"body": string,"created_at": string,"id": string,"is_staff": boolean,"ticket_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                    "author_id": string,"body": string,"created_at"?: string,"id"?: string,"is_staff"?: boolean,"ticket_id": string
                   }
                   Update: {
-                    "default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"updated_at"?: string,"updated_by"?: string | null
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"id"?: string,"is_staff"?: boolean,"ticket_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_messages_ticket_id_fkey"
+      columns: ["ticket_id"]
+isOneToOne: false
+      referencedRelation: "support_tickets"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"support_tickets": {
+                  Row: {
+                    "assigned_to": string | null,"category": string,"closed_at": string | null,"created_at": string,"id": string,"last_reply_at": string,"priority": string,"status": string,"subject": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assigned_to"?: string | null,"category"?: string,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_reply_at"?: string,"priority"?: string,"status"?: string,"subject": string,"user_id": string
+                  }
+                  Update: {
+                    "assigned_to"?: string | null,"category"?: string,"closed_at"?: string | null,"created_at"?: string,"id"?: string,"last_reply_at"?: string,"priority"?: string,"status"?: string,"subject"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"system_settings": {
+                  Row: {
+                    "brand_accent_color": string,"brand_favicon_url": string | null,"brand_logo_url": string | null,"brand_name": string,"brand_primary_color": string,"brand_slogan": string,"default_country_code": string,"default_provider": string,"enforce_credits": boolean,"id": boolean,"keyword_blocking_enabled": boolean,"require_sender_approval": boolean,"support_email": string | null,"support_phone": string | null,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "brand_accent_color"?: string,"brand_favicon_url"?: string | null,"brand_logo_url"?: string | null,"brand_name"?: string,"brand_primary_color"?: string,"brand_slogan"?: string,"default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "brand_accent_color"?: string,"brand_favicon_url"?: string | null,"brand_logo_url"?: string | null,"brand_name"?: string,"brand_primary_color"?: string,"brand_slogan"?: string,"default_country_code"?: string,"default_provider"?: string,"enforce_credits"?: boolean,"id"?: boolean,"keyword_blocking_enabled"?: boolean,"require_sender_approval"?: boolean,"support_email"?: string | null,"support_phone"?: string | null,"updated_at"?: string,"updated_by"?: string | null
                   }
                   Relationships: [
                     
@@ -332,6 +414,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"tenant_subscriptions": {
+                  Row: {
+                    "created_at": string,"expires_at": string | null,"granted_by": string | null,"id": string,"notes": string | null,"plan_id": string | null,"started_at": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"expires_at"?: string | null,"granted_by"?: string | null,"id"?: string,"notes"?: string | null,"plan_id"?: string | null,"started_at"?: string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"expires_at"?: string | null,"granted_by"?: string | null,"id"?: string,"notes"?: string | null,"plan_id"?: string | null,"started_at"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "tenant_subscriptions_plan_id_fkey"
+      columns: ["plan_id"]
+isOneToOne: false
+      referencedRelation: "plans"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"user_senders": {
                   Row: {
@@ -431,7 +533,9 @@ isOneToOne: false
 "id": string,
 "is_active": boolean,
 "ombala_token": string | null,
+"permissions": (string)[],
 "phone": string | null,
+"staff_role": string | null,
 "updated_at": string,
 "user_id": string,
 "user_type": Database["public"]['Enums']["user_type"]
@@ -474,6 +578,11 @@ isOneToOne: false
               "completed_at": string,"deletion_report": Json,"id": string,"owner_company": string,"owner_email": string,"owner_name": string,"reason": string,"requested_at": string,"review_notes": string,"reviewed_at": string,"status": string,"user_id": string
             }[]
                            },
+"admin_list_license_requests":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "contact_phone": string,"created_at": string,"granted_credits": number,"id": string,"note": string,"owner_balance": number,"owner_company": string,"owner_email": string,"owner_name": string,"plan_id": string,"plan_name": string,"requested_credits": number,"review_notes": string,"reviewed_at": string,"status": string,"user_id": string
+            }[]
+                           },
 "admin_list_senders":
 { Args: Record<PropertyKey, never>; Returns: {
               "created_at": string,"id": string,"is_default": boolean,"is_system_default": boolean,"justification": string,"owner_company": string,"owner_name": string,"owner_type": Database["public"]['Enums']["user_type"],"phone_number": string,"review_notes": string,"reviewed_at": string,"sender_name": string,"status": string,"user_id": string
@@ -503,6 +612,27 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_review_license_request":
+{ Args: { "p_expires_at"?: string,"p_granted_credits"?: number,"p_request_id": string,"p_review_notes"?: string,"p_status": string }; Returns: {
+              "contact_phone": string | null,
+"created_at": string,
+"granted_credits": number | null,
+"id": string,
+"note": string | null,
+"plan_id": string | null,
+"requested_credits": number | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"status": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "license_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "admin_review_sender":
 { Args: { "p_phone_number"?: string,"p_review_notes"?: string,"p_sender_id": string,"p_status": string }; Returns: {
               "created_at": string,
@@ -527,6 +657,28 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_set_staff_role":
+{ Args: { "p_permissions"?: (string)[],"p_staff_role": string,"p_user_id": string }; Returns: {
+              "company_name": string | null,
+"created_at": string,
+"created_by": string | null,
+"full_name": string | null,
+"id": string,
+"is_active": boolean,
+"ombala_token": string | null,
+"permissions": (string)[],
+"phone": string | null,
+"staff_role": string | null,
+"updated_at": string,
+"user_id": string,
+"user_type": Database["public"]['Enums']["user_type"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "admin_set_system_default_sender":
 { Args: { "p_enabled"?: boolean,"p_sender_id": string }; Returns: boolean
                            },
@@ -548,6 +700,9 @@ isOneToOne: false
 "count_recent_submissions":
 { Args: { "p_funnel_id": string,"p_ip_hash": string,"p_session_id": string,"p_window_minutes": number }; Returns: number
                            },
+"create_api_key":
+{ Args: { "p_name": string }; Returns: Json
+                           },
 "create_funnel":
 { Args: { "p_description"?: string,"p_name": string }; Returns: {
               "active_weekdays": (number)[] | null,
@@ -557,6 +712,7 @@ isOneToOne: false
 "created_at": string,
 "description": string | null,
 "ends_at": string | null,
+"entry_source": string,
 "form_banner_url": string | null,
 "form_brand": string | null,
 "form_description": string | null,
@@ -592,13 +748,22 @@ isOneToOne: false
 "debit_credits":
 { Args: { "p_amount": number,"p_reason"?: string,"p_user_id": string }; Returns: Json
                            },
+"default_permissions":
+{ Args: { "p_role": string }; Returns: (string)[]
+                           },
 "delete_contacts_bulk":
 { Args: { "p_contact_ids": (string)[] }; Returns: number
+                           },
+"effective_permissions":
+{ Args: { "p_user_id": string }; Returns: (string)[]
                            },
 "flatten_jsonb":
 { Args: { "p_data": Json,"p_prefix"?: string }; Returns: {
               "path": string,"value": string,"value_type": string
             }[]
+                           },
+"get_brand_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_credit_balance":
 { Args: { "p_user_id"?: string }; Returns: number
@@ -613,6 +778,9 @@ isOneToOne: false
                            },
 "get_last_webhook_payload":
 { Args: { "p_template_id": string }; Returns: Json
+                           },
+"get_my_plan":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "get_personal_data_summary":
 { Args: { "p_user_id"?: string }; Returns: Json
@@ -633,6 +801,9 @@ isOneToOne: false
               "occurrences": number,"sample_value": string,"value_type": string,"variable": string
             }[]
                            },
+"has_permission":
+{ Args: { "p_permission": string }; Returns: boolean
+                           },
 "has_super_admin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
@@ -645,12 +816,36 @@ isOneToOne: false
 "increment_webhook_success":
 { Args: { "template_id": string }; Returns: boolean
                            },
+"list_support_tickets":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "category": string,"created_at": string,"id": string,"is_mine": boolean,"last_reply_at": string,"message_count": number,"owner_company": string,"owner_email": string,"owner_name": string,"priority": string,"status": string,"subject": string,"user_id": string
+            }[]
+                           },
 "log_blocked_message":
 { Args: { "p_matched": (string)[],"p_message_text": string,"p_origin"?: string,"p_recipients_count": number,"p_sender_name": string,"p_user_id": string }; Returns: string
                            },
 "normalize_text":
 { Args: { "p_text": string }; Returns: string
                            },
+"open_support_ticket":
+{ Args: { "p_body": string,"p_category"?: string,"p_priority"?: string,"p_subject": string }; Returns: {
+              "assigned_to": string | null,
+"category": string,
+"closed_at": string | null,
+"created_at": string,
+"id": string,
+"last_reply_at": string,
+"priority": string,
+"status": string,
+"subject": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "support_tickets"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "process_webhook_event":
 { Args: { "p_contact_email"?: string,"p_contact_name": string,"p_contact_phone": string,"p_event_data": Json,"p_template_id": string }; Returns: Json
                            },
@@ -666,6 +861,21 @@ isOneToOne: false
 "regex_escape":
 { Args: { "p_text": string }; Returns: string
                            },
+"reply_support_ticket":
+{ Args: { "p_body": string,"p_new_status"?: string,"p_ticket_id": string }; Returns: {
+              "author_id": string,
+"body": string,
+"created_at": string,
+"id": string,
+"is_staff": boolean,
+"ticket_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "support_messages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "request_data_deletion":
 { Args: { "p_reason"?: string }; Returns: {
               "completed_at": string | null,
@@ -682,6 +892,27 @@ isOneToOne: false
                           SetofOptions: {
         from: "*"
         to: "data_deletion_requests"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"request_license":
+{ Args: { "p_contact_phone"?: string,"p_note"?: string,"p_plan_id"?: string,"p_requested_credits"?: number }; Returns: {
+              "contact_phone": string | null,
+"created_at": string,
+"granted_credits": number | null,
+"id": string,
+"note": string | null,
+"plan_id": string | null,
+"requested_credits": number | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"status": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "license_requests"
         isOneToOne: true
         isSetofReturn: false
       } },
@@ -709,6 +940,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"resolve_api_key":
+{ Args: { "p_key": string }; Returns: Json
+                           },
 "resolve_funnel_by_token":
 { Args: { "p_token": string }; Returns: {
               "active_weekdays": (number)[] | null,
@@ -718,6 +952,7 @@ isOneToOne: false
 "created_at": string,
 "description": string | null,
 "ends_at": string | null,
+"entry_source": string,
 "form_banner_url": string | null,
 "form_brand": string | null,
 "form_description": string | null,
@@ -794,6 +1029,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"rotate_funnel_webhook_token":
+{ Args: { "p_funnel_id": string }; Returns: string
+                           },
 "save_provider_credentials":
 { Args: { "p_account_sid": string,"p_auth_token"?: string,"p_default_from"?: string,"p_is_active"?: boolean,"p_messaging_service_sid"?: string,"p_scope"?: string }; Returns: Json
                            },

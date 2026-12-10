@@ -68,7 +68,7 @@ export const createBlockedKeyword = async (
   if (error) {
     // 23505 = violacao de unique: palavra ja existe com o mesmo tipo de match
     if (error.code === '23505') {
-      throw new Error('Essa palavra ja esta cadastrada com o mesmo tipo de correspondencia.');
+      throw new Error('Essa palavra já está cadastrada com o mesmo tipo de correspondencia.');
     }
     throw new Error(error.message);
   }
@@ -215,7 +215,7 @@ export const getSystemSettings = async (): Promise<SystemSettings> => {
     .maybeSingle();
 
   if (error) {
-    console.error('Erro ao buscar configuracoes do sistema:', error);
+    console.error('Erro ao buscar configurações do sistema:', error);
   }
 
   return {
@@ -370,7 +370,7 @@ export const getMyDeletionRequest = async (): Promise<DeletionRequest | null> =>
     .maybeSingle();
 
   if (error) {
-    console.error('Erro ao buscar pedido de exclusao:', error);
+    console.error('Erro ao buscar pedido de exclusão:', error);
     return null;
   }
   return data as unknown as DeletionRequest | null;
@@ -379,7 +379,7 @@ export const getMyDeletionRequest = async (): Promise<DeletionRequest | null> =>
 export const listDeletionRequests = async (): Promise<DeletionRequest[]> => {
   const { data, error } = await supabase.rpc('admin_list_deletion_requests');
   if (error) {
-    console.error('Erro ao listar pedidos de exclusao:', error);
+    console.error('Erro ao listar pedidos de exclusão:', error);
     return [];
   }
   return (data ?? []) as DeletionRequest[];
