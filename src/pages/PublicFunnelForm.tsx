@@ -96,6 +96,12 @@ export default function PublicFunnelForm() {
 
   const isLastStep = !multiStep || stepIndex === steps.length - 1;
 
+  // Conta etapas concluídas, não a atual: em 4 etapas, a primeira mostra 0%
+  // e só o envio fecha em 100%. Prometer 25% antes de preencher é mentir.
+  const progresso = multiStep
+    ? Math.round((stepIndex / steps.length) * 100)
+    : 0;
+
   /** Campos obrigatórios da etapa atual que ainda estão vazios. */
   const missingHere = currentFields.filter(
     (f) => f.required && !(values[f.key] ?? '').trim(),
@@ -113,9 +119,20 @@ export default function PublicFunnelForm() {
     }, 320);
   };
 
+  /** O telemóvel está nesta etapa, e já pertence a alguém inscrito? */
+  const travadoPorDuplicado =
+    jaInscrito === 'inscrito'
+    && currentFields.some((f) => f.type === 'tel');
+
   const goNext = () => {
     if (missingHere.length > 0) {
       setError(`Preencha: ${missingHere.map((f) => f.label).join(', ')}`);
+      return;
+    }
+    // Deixar passar daqui seria levar a pessoa a preencher o resto para
+    // descobrir no fim que já estava inscrita.
+    if (travadoPorDuplicado) {
+      setError('Este número já está inscrito. Use outro número ou feche a página.');
       return;
     }
     goToStep(stepIndex + 1);
@@ -128,6 +145,10 @@ export default function PublicFunnelForm() {
     if (!isLastStep) { goNext(); return; }
     if (missingHere.length > 0) {
       setError(`Preencha: ${missingHere.map((f) => f.label).join(', ')}`);
+      return;
+    }
+    if (travadoPorDuplicado) {
+      setError('Este número já está inscrito. Use outro número ou feche a página.');
       return;
     }
 
@@ -209,25 +230,27 @@ export default function PublicFunnelForm() {
         )}
 
         {/* Resposta em tempo real, debaixo do próprio campo */}
-        {field.type === 'tel' && jaInscrito && jaInscrito !== 'verificando' && (
-          <p
-            className="funnel-step flex items-start gap-1.5 text-[13px] leading-snug"
-            style={{ color: jaInscrito === 'inscrito' ? '#b45309' : mutedColor }}
+        {field.type === 'tel' && jaInscrito === 'inscrito' && (
+          <div
+            className="funnel-step flex items-start gap-2 border p-2.5"
+            style={{ borderRadius: radius, backgroundColor: '#fffbeb', borderColor: '#fcd34d' }}
+            role="alert"
           >
-            {jaInscrito === 'inscrito' ? (
-              <>
-                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-                <span>
-                  Este número já está inscrito. Não precisa preencher de novo —
-                  vamos falar consigo por aqui.
-                </span>
-              </>
-            ) : (
-              <>
-                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: '#16a34a' }} />
-                <span>Número livre para inscrição.</span>
-              </>
-            )}
+            <Info className="mt-0.5 h-4 w-4 shrink-0" style={{ color: '#b45309' }} />
+            <div className="text-[13px] leading-snug" style={{ color: '#78350f' }}>
+              <strong className="block">Este número já está inscrito.</strong>
+              Não precisa preencher de novo — já vamos falar consigo por aqui.
+              Se não é o seu número, corrija acima.
+            </div>
+          </div>
+        )}
+        {field.type === 'tel' && jaInscrito === 'novo' && (
+          <p
+            className="funnel-step flex items-center gap-1.5 text-[13px]"
+            style={{ color: '#15803d' }}
+          >
+            <Check className="h-3.5 w-3.5 shrink-0" />
+            Número livre para inscrição.
           </p>
         )}
         {field.type === 'tel' && jaInscrito === 'verificando' && (
@@ -363,6 +386,38 @@ export default function PublicFunnelForm() {
     <form onSubmit={handleSubmit} className="space-y-5">
       {multiStep && (
         <div className="space-y-4">
+          {/* Quanto falta, em número: a trilha mostra a forma, a percentagem
+              mostra o esforço. Junto, tira a ansiedade do formulário longo. */}
+          <div className="flex items-end justify-between gap-3">
+            <div>
+              <p className="text-[11px] font-medium uppercase tracking-wide" style={{ color: mutedColor }}>
+                Etapa {stepIndex + 1} de {steps.length}
+              </p>
+              <p className="text-2xl font-bold leading-none" style={{ color: accent }}>
+                {progresso}%
+              </p>
+            </div>
+            <p className="text-[11px]" style={{ color: mutedColor }}>
+              {steps.length - stepIndex - 1 === 0
+                ? 'última etapa'
+                : `faltam ${steps.length - stepIndex - 1}`}
+            </p>
+          </div>
+
+          <div
+            className="h-1.5 overflow-hidden rounded-full"
+            style={{ backgroundColor: '#e2e8f0' }}
+            role="progressbar"
+            aria-valuenow={progresso}
+            aria-valuemin={0}
+            aria-valuemax={100}
+          >
+            <div
+              className="h-full rounded-full transition-all duration-500 ease-out"
+              style={{ width: `${progresso}%`, backgroundColor: accent }}
+            />
+          </div>
+
           {/* Trilha numerada: mostra onde esta, o que ja passou e o que falta */}
           <div className="flex items-center">
             {steps.map((step, i) => {
@@ -399,9 +454,6 @@ export default function PublicFunnelForm() {
           </div>
 
           <div>
-            <p className="text-xs font-medium" style={{ color: mutedColor }}>
-              Etapa {stepIndex + 1} de {steps.length}
-            </p>
             <h2 className="text-lg font-semibold leading-snug" style={{ color: textColor }}>
               {steps[stepIndex]?.title}
             </h2>
@@ -463,14 +515,14 @@ export default function PublicFunnelForm() {
         )}
         <button
           type="submit"
-          disabled={submitting || navigating}
+          disabled={submitting || navigating || travadoPorDuplicado}
           className="flex-1 px-4 py-3 font-semibold text-[15px] flex items-center justify-center gap-2 transition-opacity hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: accent, color: buttonText, borderRadius: radius }}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          {isLastStep
-            ? (jaInscrito === 'inscrito' ? 'Já está inscrito' : 'Enviar')
-            : 'Continuar'}
+          {travadoPorDuplicado
+            ? 'Número já inscrito'
+            : isLastStep ? 'Enviar' : 'Continuar'}
           {!submitting && !isLastStep && <ArrowRight className="h-4 w-4" />}
         </button>
       </div>
