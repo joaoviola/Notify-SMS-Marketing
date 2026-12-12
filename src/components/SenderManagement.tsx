@@ -6,6 +6,7 @@
 //                       e define o remetente padrao do sistema. Nao "solicita".
 
 import { useMemo, useState } from "react";
+import { createOwnSender } from "@/services/platformApi";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -277,13 +278,24 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
   };
 
   const createMutation = useMutation({
-    mutationFn: () => adminCreateSender(
-      createForm.user_id,
-      createForm.sender_name.trim(),
-      createForm.phone_number.trim() || undefined,
-      'approved',
-      createForm.notes.trim() || undefined,
-    ),
+    // Sem dono externo, o remetente nasce em nome da própria administração
+    mutationFn: async () => {
+      if (createForm.user_id === '__proprio__') {
+        await createOwnSender({
+          sender_name: createForm.sender_name.trim(),
+          phone_number: createForm.phone_number.trim() || undefined,
+          notes: createForm.notes.trim() || undefined,
+        });
+        return { sender_name: createForm.sender_name.trim() };
+      }
+      return adminCreateSender(
+        createForm.user_id,
+        createForm.sender_name.trim(),
+        createForm.phone_number.trim() || undefined,
+        'approved',
+        createForm.notes.trim() || undefined,
+      );
+    },
     onSuccess: (sender) => {
       toast.success(`Remetente "${sender.sender_name}" criado e aprovado.`);
       setCreateOpen(false);
@@ -510,7 +522,8 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           <DialogHeader>
             <DialogTitle>Criar remetente e atribuir</DialogTitle>
             <DialogDescription>
-              O remetente já entra aprovado e fica disponível para o tenant escolhido.
+              O remetente já entra aprovado. Escolha o cliente que vai usá-lo, ou
+              deixe em <strong>uso próprio</strong> para ficar só com você.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
@@ -524,6 +537,11 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
                   <SelectValue placeholder="Selecione o usuário" />
                 </SelectTrigger>
                 <SelectContent>
+                  {/* Sem dono externo: o remetente fica para os envios da
+                      própria administração, sem virar padrão de ninguém. */}
+                  <SelectItem value="__proprio__">
+                    Uso próprio da administração
+                  </SelectItem>
                   {tenants.map((t) => (
                     <SelectItem key={t.user_id} value={t.user_id}>
                       {t.full_name ?? 'Sem nome'}

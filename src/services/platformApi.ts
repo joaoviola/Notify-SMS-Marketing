@@ -4,7 +4,9 @@
 // simplesmente "envia mensagens" — quem fala em Twilio é só o painel do
 // super admin, em Configurações.
 
-import { supabase, SUPABASE_URL } from '@/integrations/supabase/client';
+import { createClient } from '@supabase/supabase-js';
+import { supabase, SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY } from '@/integrations/supabase/client';
+import type { Database } from '@/integrations/supabase/types';
 import { getSessionUser } from "@/integrations/supabase/session";
 
 // ---------------------------------------------------------------------------
@@ -541,4 +543,88 @@ export const uploadBrandAsset = async (file: File): Promise<string> => {
 
   const { data } = supabase.storage.from('funnel-assets').getPublicUrl(path);
   return data.publicUrl;
+};
+
+/**
+ * Cria a conta e já a deixa pronta como membro de equipe.
+ *
+ * A conta nasce num cliente de auth isolado: o signUp padrão trocaria a
+ * sessão de quem está a criar pela do recém-criado, e o super admin seria
+ * deslogado no meio da operação.
+ */
+export const createStaffMember = async (input: {
+  email: string;
+  password: string;
+  full_name: string;
+  phone?: string;
+  role: StaffRole;
+  permissions?: string[];
+}): Promise<{ userId: string; avisado: boolean; avisoErro?: string }> => {
+  const isolado = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, storageKey: 'notify-criar-equipe' },
+  });
+
+  const { data: auth, error: authError } = await isolado.auth.signUp({
+    email: input.email.trim(),
+    password: input.password,
+    options: { data: { full_name: input.full_name.trim() } },
+  });
+
+  if (authError) {
+    throw new Error(
+      authError.message.includes('already registered')
+        ? 'Já existe uma conta com este e-mail. Use "Dar acesso" para promovê-la.'
+        : authError.message,
+    );
+  }
+  if (!auth.user) throw new Error('Não foi possível criar a conta.');
+
+  const { error: perfilErro } = await supabase.rpc('admin_setup_staff_member', {
+    p_user_id: auth.user.id,
+    p_full_name: input.full_name.trim(),
+    p_phone: input.phone?.trim() || null,
+    p_staff_role: input.role,
+    p_permissions: input.permissions ?? null,
+  });
+
+  if (perfilErro) throw new Error(perfilErro.message);
+
+  // Avisa por SMS, se houver telefone. O envio falhar não desfaz a conta —
+  // ela já existe e funciona; o aviso é cortesia, não requisito.
+  let avisado = false;
+  let avisoErro: string | undefined;
+
+  if (input.phone?.trim()) {
+    try {
+      const { data: marca } = await supabase.rpc('get_brand_settings');
+      const nomeMarca = (marca as { brand_name?: string } | null)?.brand_name ?? 'Notify';
+      const texto =
+        `Ola ${input.full_name.split(' ')[0]}! Recebeu acesso de equipe em ${nomeMarca}. `
+        + `Entre em ${window.location.origin} com o email ${input.email.trim()}.`;
+
+      const { data: envio, error: envioErro } = await supabase.functions.invoke('send-sms', {
+        body: { recipients: [input.phone.trim()], message: texto },
+      });
+      if (envioErro) throw envioErro;
+      avisado = Boolean((envio as { sent?: number } | null)?.sent);
+    } catch (error) {
+      avisoErro = (error as Error).message;
+    }
+  }
+
+  return { userId: auth.user.id, avisado, avisoErro };
+};
+
+/** Remetente do próprio super admin, para os envios dele. Nasce aprovado. */
+export const createOwnSender = async (input: {
+  sender_name: string;
+  phone_number?: string;
+  notes?: string;
+}): Promise<void> => {
+  const { error } = await supabase.rpc('admin_create_own_sender', {
+    p_sender_name: input.sender_name,
+    p_phone_number: input.phone_number || null,
+    p_notes: input.notes || null,
+  });
+  if (error) throw new Error(error.message);
 };

@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -22,10 +23,11 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Users, UserPlus, ShieldCheck, Loader2, Settings2, Crown, Info, UserMinus,
+  UserRoundPlus, KeyRound, Smartphone, Mail,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listStaff, listStaffCandidates, setStaffRole,
+  listStaff, listStaffCandidates, setStaffRole, createStaffMember,
   STAFF_ROLE_LABELS, PERMISSION_GROUPS, DEFAULT_ROLE_PERMISSIONS,
   type StaffMember, type StaffRole,
 } from "@/services/platformApi";
@@ -60,6 +62,13 @@ export function TeamManagement() {
   const [role, setRole] = useState<StaffRole>('suporte');
   const [perms, setPerms] = useState<string[]>([]);
 
+  // Criar a conta do zero, em vez de promover uma que já existe
+  const [criarOpen, setCriarOpen] = useState(false);
+  const [novo, setNovo] = useState({
+    full_name: '', email: '', password: '', phone: '',
+    role: 'suporte' as StaffRole,
+  });
+
   const { data: staff = [], isLoading } = useQuery({
     queryKey: ['staff'],
     queryFn: listStaff,
@@ -82,6 +91,39 @@ export function TeamManagement() {
     },
     onError: (error: Error) => toast.error(error.message),
   });
+
+  const criarMutation = useMutation({
+    mutationFn: () => createStaffMember({
+      ...novo,
+      permissions: DEFAULT_ROLE_PERMISSIONS[novo.role],
+    }),
+    onSuccess: (r) => {
+      toast.success(
+        r.avisado
+          ? `${novo.full_name} criado. Avisamos por SMS.`
+          : `${novo.full_name} criado.${r.avisoErro ? ' O SMS de aviso não saiu.' : ''}`,
+      );
+      if (r.avisoErro) {
+        toast.warning(`Aviso por SMS: ${r.avisoErro}`, { duration: 8000 });
+      }
+      setCriarOpen(false);
+      setNovo({ full_name: '', email: '', password: '', phone: '', role: 'suporte' });
+      queryClient.invalidateQueries({ queryKey: ['staff'] });
+      queryClient.invalidateQueries({ queryKey: ['tenant-overview'] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  /** Senha razoável, para quem não quer inventar uma. */
+  const sugerirSenha = () => {
+    const bloco = () => Math.random().toString(36).slice(2, 6);
+    setNovo((p) => ({ ...p, password: `${bloco()}-${bloco()}-${bloco()}` }));
+  };
+
+  const podeCriar =
+    novo.full_name.trim().length > 2
+    && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(novo.email.trim())
+    && novo.password.length >= 8;
 
   const removeMutation = useMutation({
     mutationFn: (userId: string) => setStaffRole(userId, null, []),
@@ -142,18 +184,24 @@ export function TeamManagement() {
             Quem trabalha no sistema e o que cada pessoa pode acessar.
           </p>
         </div>
-        <Button onClick={abrirConvite}>
-          <UserPlus className="h-4 w-4 mr-2" />
-          Dar acesso de equipe
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button className="marca-botao" onClick={() => setCriarOpen(true)}>
+            <UserRoundPlus className="h-4 w-4 mr-2" />
+            Criar equipe
+          </Button>
+          <Button variant="outline" onClick={abrirConvite}>
+            <UserPlus className="h-4 w-4 mr-2" />
+            Dar acesso a conta existente
+          </Button>
+        </div>
       </div>
 
       <Alert>
         <Info className="h-4 w-4" />
         <AlertDescription className="text-sm">
-          O acesso é dado a uma conta que já existe. Cadastre a pessoa em{' '}
-          <strong>Clientes</strong> e depois promova aqui — assim ela entra com o
-          e-mail e a senha dela.
+          <strong>Criar equipe</strong> abre a conta do zero: você define e-mail e
+          senha, e a pessoa é avisada por SMS. <strong>Dar acesso</strong> serve
+          para promover alguém que já tem conta de cliente.
         </AlertDescription>
       </Alert>
 
@@ -251,6 +299,125 @@ export function TeamManagement() {
           )}
         </CardContent>
       </Card>
+
+      {/* ----------------------- Criar equipe ----------------------- */}
+      <Dialog open={criarOpen} onOpenChange={setCriarOpen}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Criar membro de equipe</DialogTitle>
+            <DialogDescription>
+              A conta é criada agora, com a senha que você definir. A pessoa
+              recebe um SMS com o endereço de acesso.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="eq-nome">Nome completo</Label>
+              <Input
+                id="eq-nome"
+                value={novo.full_name}
+                onChange={(e) => setNovo((p) => ({ ...p, full_name: e.target.value }))}
+                placeholder="Maria Cardoso"
+              />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <Label htmlFor="eq-email" className="flex items-center gap-1.5">
+                  <Mail className="h-3.5 w-3.5 marca-cor" />
+                  E-mail de acesso
+                </Label>
+                <Input
+                  id="eq-email"
+                  type="email"
+                  autoComplete="off"
+                  value={novo.email}
+                  onChange={(e) => setNovo((p) => ({ ...p, email: e.target.value }))}
+                  placeholder="maria@empresa.ao"
+                />
+              </div>
+              <div>
+                <Label htmlFor="eq-tel" className="flex items-center gap-1.5">
+                  <Smartphone className="h-3.5 w-3.5 marca-cor" />
+                  Telemóvel
+                </Label>
+                <Input
+                  id="eq-tel"
+                  value={novo.phone}
+                  onChange={(e) => setNovo((p) => ({ ...p, phone: e.target.value }))}
+                  placeholder="+244 9xx xxx xxx"
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="eq-senha" className="flex items-center gap-1.5">
+                  <KeyRound className="h-3.5 w-3.5 marca-cor" />
+                  Senha
+                </Label>
+                <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={sugerirSenha}>
+                  Sugerir
+                </Button>
+              </div>
+              <Input
+                id="eq-senha"
+                autoComplete="new-password"
+                value={novo.password}
+                onChange={(e) => setNovo((p) => ({ ...p, password: e.target.value }))}
+                placeholder="Pelo menos 8 caracteres"
+              />
+              <p className="mt-1 text-xs text-gray-500">
+                Fica visível aqui de propósito: é você que a entrega. A pessoa
+                pode trocá-la depois em Configurações.
+              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="eq-funcao">Função</Label>
+              <Select
+                value={novo.role}
+                onValueChange={(v) => setNovo((p) => ({ ...p, role: v as StaffRole }))}
+              >
+                <SelectTrigger id="eq-funcao"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  {(Object.keys(STAFF_ROLE_LABELS) as StaffRole[]).map((r) => (
+                    <SelectItem key={r} value={r}>{STAFF_ROLE_LABELS[r]}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <p className="mt-1 text-xs text-gray-500">{ROLE_HINT[novo.role]}</p>
+            </div>
+
+            <div className="rounded-lg border bg-gray-50 p-2.5">
+              <p className="text-xs font-medium text-gray-700">Começa podendo:</p>
+              <div className="mt-1 flex flex-wrap gap-1">
+                {DEFAULT_ROLE_PERMISSIONS[novo.role].map((k) => (
+                  <span key={k} className="rounded bg-white border px-1.5 py-0.5 text-[11px] text-gray-600">
+                    {PERMISSION_LABELS[k] ?? k}
+                  </span>
+                ))}
+              </div>
+              <p className="mt-1.5 text-[11px] text-gray-500">
+                Depois de criado, ajuste item a item em Permissões.
+              </p>
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCriarOpen(false)}>Cancelar</Button>
+            <Button
+              className="marca-botao"
+              disabled={!podeCriar || criarMutation.isPending}
+              onClick={() => criarMutation.mutate()}
+            >
+              {criarMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              Criar e avisar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* --------------------- Convidar ou editar --------------------- */}
       <Dialog open={dialogoAberto} onOpenChange={(o) => !o && fecharDialogo()}>

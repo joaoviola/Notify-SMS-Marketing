@@ -5,16 +5,13 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import {
-  Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
 } from "@/components/ui/table";
 import {
   Loader2, Eye, EyeOff, Coins, MessageSquare, BadgeCheck, Users,
-  Webhook, ShieldAlert, Mail, Phone, Building2, Calendar, FileDown,
+  Webhook, ShieldAlert, Mail, Phone, Building2, Calendar, FileDown, X,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { getUserDetail, type UserDetail } from "@/services/adminApi";
@@ -69,14 +66,23 @@ export function UserDetailDialog({
   ] : [];
 
   return (
-    <Dialog open={!!userId} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Ficha do usuário</DialogTitle>
-          <DialogDescription>
-            Toda a atividade da conta num só lugar.
-          </DialogDescription>
-        </DialogHeader>
+    <Card className="flex h-[calc(100vh-13rem)] min-h-[30rem] flex-col overflow-hidden">
+      <div className="flex items-center justify-between gap-2 border-b px-4 py-3">
+        <div className="min-w-0">
+          <h2 className="font-semibold text-gray-900">Ficha do cliente</h2>
+          <p className="text-xs text-gray-500">Toda a atividade da conta num só lugar.</p>
+        </div>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => onOpenChange(false)}
+          title="Fechar a ficha"
+        >
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto p-4">
 
         {isLoading ? (
           <div className="py-12 text-center">
@@ -287,7 +293,7 @@ export function UserDetailDialog({
             </Tabs>
           </div>
         ) : null}
-      </DialogContent>
-    </Dialog>
+      </div>
+    </Card>
   );
 }

@@ -259,6 +259,10 @@ export function UserManagement() {
         </Card>
       </div>
 
+      {/* Lista e ficha lado a lado: analisar uma carteira é saltar de um
+          cliente para o outro, e um pop-up obrigava a fechar antes de abrir
+          o seguinte, escondendo a própria lista. */}
+      <div className={detailUserId ? 'grid gap-4 items-start xl:grid-cols-[minmax(0,1fr)_34rem]' : ''}>
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
@@ -387,12 +391,16 @@ export function UserManagement() {
         </CardContent>
       </Card>
 
-      <UserDetailDialog
-        userId={detailUserId}
-        onOpenChange={(open) => !open && setDetailUserId(null)}
-        onToggleStatus={(userId, isActive) => statusMutation.mutate({ userId, isActive })}
-        togglePending={statusMutation.isPending}
-      />
+
+        {detailUserId && (
+          <UserDetailDialog
+            userId={detailUserId}
+            onOpenChange={(open) => !open && setDetailUserId(null)}
+            onToggleStatus={(userId, isActive) => statusMutation.mutate({ userId, isActive })}
+            togglePending={statusMutation.isPending}
+          />
+        )}
+      </div>
 
       <Dialog open={creditTarget !== null} onOpenChange={(open) => !open && setCreditTarget(null)}>
         <DialogContent className="sm:max-w-md">

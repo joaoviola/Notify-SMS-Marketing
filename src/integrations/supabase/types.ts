@@ -578,6 +578,30 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_create_own_sender":
+{ Args: { "p_notes"?: string,"p_phone_number"?: string,"p_sender_name": string }; Returns: {
+              "created_at": string,
+"id": string,
+"is_default": boolean,
+"is_system_default": boolean,
+"justification": string | null,
+"ombala_sender_id": string | null,
+"phone_number": string | null,
+"provider_sender_id": string | null,
+"review_notes": string | null,
+"reviewed_at": string | null,
+"reviewed_by": string | null,
+"sender_name": string,
+"status": string,
+"updated_at": string,
+"user_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "user_senders"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "admin_create_sender":
 { Args: { "p_phone_number"?: string,"p_review_notes"?: string,"p_sender_name": string,"p_status"?: string,"p_user_id": string }; Returns: {
               "created_at": string,
@@ -724,6 +748,28 @@ isOneToOne: false
 "admin_set_system_default_sender":
 { Args: { "p_enabled"?: boolean,"p_sender_id": string }; Returns: boolean
                            },
+"admin_setup_staff_member":
+{ Args: { "p_full_name": string,"p_permissions"?: (string)[],"p_phone": string,"p_staff_role": string,"p_user_id": string }; Returns: {
+              "company_name": string | null,
+"created_at": string,
+"created_by": string | null,
+"full_name": string | null,
+"id": string,
+"is_active": boolean,
+"ombala_token": string | null,
+"permissions": (string)[],
+"phone": string | null,
+"staff_role": string | null,
+"updated_at": string,
+"user_id": string,
+"user_type": Database["public"]['Enums']["user_type"]
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "profiles"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "assign_support_ticket":
 { Args: { "p_assignee_id": string,"p_ticket_id": string }; Returns: undefined
                            },
