@@ -59,6 +59,19 @@ export function BrandProvider({ children }: { children: ReactNode }) {
     }
   }, [brand.brand_name, brand.brand_slogan]);
 
+  // O ícone da aba acompanha a marca. Sem isto, um painel renomeado para
+  // outra empresa continuava a mostrar o ícone do produto original.
+  useEffect(() => {
+    if (!brand.brand_favicon_url) return;
+    let link = document.querySelector<HTMLLinkElement>("link[rel~='icon']");
+    if (!link) {
+      link = document.createElement('link');
+      link.rel = 'icon';
+      document.head.appendChild(link);
+    }
+    link.href = brand.brand_favicon_url;
+  }, [brand.brand_favicon_url]);
+
   // As cores da marca alimentam as classes .marca-* do index.css, para o
   // painel inteiro usar a mesma identidade da tela de login.
   useEffect(() => {

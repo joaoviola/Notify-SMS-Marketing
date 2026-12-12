@@ -111,6 +111,31 @@ de as fechar.
 
 Para uso comercial sob outros termos, fale com o autor.
 
+## Ligar o envio
+
+O sistema fica pronto a partir do momento em que recebe as credenciais do
+provedor. Nada mais precisa de ser configurado em código.
+
+1. **Configurações → Provedor** (só o super admin vê esta aba): Account SID
+   e Auth Token. É o único lugar do painel onde o nome do provedor aparece —
+   para o cliente, o sistema "envia mensagens" e pronto.
+2. **Remetentes**: aprove pelo menos um, ou marque um como padrão do
+   sistema. Sem remetente aprovado o envio é recusado antes de sair.
+3. **Configurações → Sistema**: decida se os envios descontam crédito.
+   Ligado, cada mensagem debita; desligado, o sistema envia sem cobrar.
+
+A partir daí os disparos manuais funcionam de imediato. As automações
+precisam também do cron a chamar o motor — o `scripts/instalar.sh` já o
+agenda; noutra instalação, aponte um agendador para:
+
+```
+POST /functions/v1/process-funnels     (cabeçalho x-cron-secret)
+POST /functions/v1/process-scheduled   (cabeçalho x-cron-secret)
+```
+
+O painel avisa quando falta alguma peça: o funil não deixa ativar sem
+remetente, e o envio devolve "Envio indisponível" quando não há credencial.
+
 ## Verificação
 
 ```sh

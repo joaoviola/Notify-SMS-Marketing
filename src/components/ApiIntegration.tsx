@@ -22,13 +22,14 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import {
-  KeyRound, Plus, Copy, Check, Trash2, Loader2, Code2, ShieldAlert, BookOpen,
+  KeyRound, Plus, Copy, Check, Trash2, Loader2, Code2, ShieldAlert, BookOpen, Users,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
-  listApiKeys, createApiKey, revokeApiKey, getApiBaseUrl, type ApiKey,
+  listApiKeys, createApiKey, revokeApiKey, getApiBaseUrl, type ApiKey, listAllApiKeys, type AdminApiKey,
 } from "@/services/platformApi";
+import { useBrand } from "@/hooks/useBrand";
 
 function CodeBlock({ code, language = 'bash' }: { code: string; language?: string }) {
   const [copied, setCopied] = useState(false);
@@ -73,7 +74,90 @@ function Endpoint({ method, path, children }: {
   );
 }
 
+/**
+ * Quem ativou a API, visto pela administração.
+ *
+ * Sem isto o super admin não sabia que clientes integraram, nem conseguia
+ * apoiar quem estava a implementar. Mostra o estado e o uso — nunca a
+ * chave: a tabela guarda só o resumo criptográfico dela.
+ */
+function ChavesDosClientes() {
+  const { data: chaves = [], isLoading } = useQuery<AdminApiKey[]>({
+    queryKey: ['admin-api-keys'],
+    queryFn: listAllApiKeys,
+  });
+
+  const ativas = chaves.filter((c) => c.ativa).length;
+  const clientes = new Set(chaves.map((c) => c.user_id)).size;
+
+  const quando = (iso: string | null) =>
+    iso ? new Date(iso).toLocaleString('pt-BR', {
+      day: '2-digit', month: '2-digit', year: '2-digit',
+      hour: '2-digit', minute: '2-digit',
+    }) : 'nunca usada';
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex flex-wrap items-center gap-2">
+          <Users className="h-4 w-4 marca-cor" />
+          Clientes que ativaram a API
+          <span className="ml-auto text-sm font-normal text-gray-500">
+            {clientes} cliente(s) · {ativas} chave(s) ativa(s)
+          </span>
+        </CardTitle>
+        <CardDescription>
+          Só a administração vê esta lista. A chave em si nunca aparece —
+          guardamos apenas um resumo criptográfico dela.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {isLoading ? (
+          <div className="py-8 text-center">
+            <Loader2 className="mx-auto h-5 w-5 animate-spin text-gray-400" />
+          </div>
+        ) : chaves.length === 0 ? (
+          <p className="py-8 text-center text-sm text-gray-500">
+            Nenhum cliente ativou a API ainda.
+          </p>
+        ) : (
+          <div className="space-y-1.5">
+            {chaves.map((c) => (
+              <div
+                key={c.id}
+                className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-2.5"
+              >
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-center gap-1.5 text-sm font-medium text-gray-900">
+                    {c.dono}
+                    {c.empresa && (
+                      <span className="font-normal text-gray-500">· {c.empresa}</span>
+                    )}
+                    {!c.ativa && <Badge variant="secondary">revogada</Badge>}
+                  </p>
+                  <p className="truncate text-xs text-gray-500">
+                    {c.nome} · <code className="font-mono">{c.prefixo}…</code>
+                  </p>
+                </div>
+                <div className="shrink-0 text-right">
+                  <p className="text-xs text-gray-700">{quando(c.ultimo_uso)}</p>
+                  <p className="text-[11px] text-gray-400">
+                    {c.mensagens_api.toLocaleString('pt-BR')} mensagem(ns) na conta
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
 export function ApiIntegration() {
+  const { can } = useBrand();
+  const ehAdministracao = can('tenants.view');
+
   const queryClient = useQueryClient();
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState('');
@@ -113,6 +197,8 @@ export function ApiIntegration() {
 
   return (
     <div className="space-y-6">
+      {ehAdministracao && <ChavesDosClientes />}
+
       <div>
         <h1 className="text-3xl font-bold text-gray-900">Integração</h1>
         <p className="text-gray-600 mt-1">

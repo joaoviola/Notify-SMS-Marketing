@@ -629,6 +629,11 @@ isOneToOne: false
 "admin_get_user_detail":
 { Args: { "p_user_id": string }; Returns: Json
                            },
+"admin_list_api_keys":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "ativa": boolean,"criada_em": string,"dono": string,"empresa": string,"id": string,"mensagens_api": number,"nome": string,"prefixo": string,"ultimo_uso": string,"user_id": string
+            }[]
+                           },
 "admin_list_deletion_requests":
 { Args: Record<PropertyKey, never>; Returns: {
               "completed_at": string,"deletion_report": Json,"id": string,"owner_company": string,"owner_email": string,"owner_name": string,"reason": string,"requested_at": string,"review_notes": string,"reviewed_at": string,"status": string,"user_id": string
@@ -1184,6 +1189,9 @@ isOneToOne: false
                            },
 "slugify":
 { Args: { "p_text": string }; Returns: string
+                           },
+"telefone_nacional":
+{ Args: { "p_phone": string }; Returns: string
                            },
 "unaccent":
 { Args: { "": string }; Returns: string

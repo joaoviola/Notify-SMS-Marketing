@@ -654,3 +654,24 @@ export const listStaffActivity = async (
   if (error) throw new Error(error.message);
   return (data ?? []) as unknown as StaffActivity[];
 };
+
+/** Uma chave de API vista pela administração. Nunca traz o segredo. */
+export interface AdminApiKey {
+  id: string;
+  user_id: string;
+  dono: string;
+  empresa: string | null;
+  nome: string;
+  prefixo: string;
+  ativa: boolean;
+  criada_em: string;
+  ultimo_uso: string | null;
+  mensagens_api: number;
+}
+
+/** Quem ativou a API, para a administração acompanhar e apoiar. */
+export const listAllApiKeys = async (): Promise<AdminApiKey[]> => {
+  const { data, error } = await supabase.rpc('admin_list_api_keys');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as AdminApiKey[];
+};

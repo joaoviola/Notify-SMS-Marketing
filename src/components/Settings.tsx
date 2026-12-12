@@ -589,9 +589,10 @@ function PasswordCard() {
 function BrandingCard() {
   const queryClient = useQueryClient();
   const logoInput = useRef<HTMLInputElement>(null);
+  const faviconInput = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
   const [form, setForm] = useState({
-    brand_name: '', brand_slogan: '', brand_logo_url: '',
+    brand_name: '', brand_slogan: '', brand_logo_url: '', brand_favicon_url: '',
     brand_primary_color: '#2563eb', brand_accent_color: '#7c3aed',
     support_email: '', support_phone: '',
   });
@@ -607,6 +608,7 @@ function BrandingCard() {
       brand_name: brand.brand_name,
       brand_slogan: brand.brand_slogan,
       brand_logo_url: brand.brand_logo_url ?? '',
+      brand_favicon_url: brand.brand_favicon_url ?? '',
       brand_primary_color: brand.brand_primary_color,
       brand_accent_color: brand.brand_accent_color,
       support_email: brand.support_email ?? '',
@@ -618,6 +620,7 @@ function BrandingCard() {
     mutationFn: () => updateBrandSettings({
       ...form,
       brand_logo_url: form.brand_logo_url.trim() || null,
+      brand_favicon_url: form.brand_favicon_url.trim() || null,
       support_email: form.support_email.trim() || null,
       support_phone: form.support_phone.trim() || null,
     }),
@@ -727,6 +730,70 @@ function BrandingCard() {
               />
               <p className="text-xs text-slate-500 mt-1">
                 Aparece no topo da barra lateral. Quadrado, até 2 MB.
+              </p>
+            </div>
+
+            <div>
+              <Label>Ícone da aba (favicon)</Label>
+              <div className="mt-1 flex items-center gap-3 rounded-lg border-2 border-dashed bg-gray-50 p-3">
+                {form.brand_favicon_url ? (
+                  <>
+                    <img
+                      src={form.brand_favicon_url}
+                      alt="Ícone da aba"
+                      className="h-10 w-10 rounded object-contain"
+                    />
+                    <div className="flex gap-1">
+                      <Button size="sm" variant="outline" onClick={() => faviconInput.current?.click()}>
+                        Trocar
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setForm((p) => ({ ...p, brand_favicon_url: '' }))}
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={uploading}
+                    onClick={() => faviconInput.current?.click()}
+                  >
+                    {uploading
+                      ? <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                      : <Upload className="h-4 w-4 mr-2" />}
+                    Enviar ícone
+                  </Button>
+                )}
+              </div>
+              <input
+                ref={faviconInput}
+                type="file"
+                accept="image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon"
+                className="hidden"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!file) return;
+                  setUploading(true);
+                  try {
+                    const url = await uploadBrandAsset(file);
+                    setForm((p) => ({ ...p, brand_favicon_url: url }));
+                    toast.success("Ícone enviado.");
+                  } catch (error) {
+                    toast.error((error as Error).message);
+                  } finally {
+                    setUploading(false);
+                  }
+                }}
+              />
+              <p className="text-xs text-slate-500 mt-1">
+                É o ícone que aparece na aba do navegador. Quadrado e pequeno —
+                32×32 ou 64×64. PNG ou SVG.
               </p>
             </div>
 

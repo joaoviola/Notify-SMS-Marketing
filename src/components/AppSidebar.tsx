@@ -75,8 +75,13 @@ export function AppSidebar({
   brandLogoUrl = null,
 }: AppSidebarProps) {
   // Equipe da plataforma não compra licença; inquilino compra
+  // A equipe não compra licença nem gasta crédito próprio, por isso não vê
+  // Meu Plano nem Créditos. A Integração é outra coisa: o super admin
+  // precisa dela para acompanhar quem ativou a API e apoiar quem integra.
   const contaItems = isStaff
-    ? []
+    ? (isSuperAdmin
+        ? [{ title: "Integração", icon: Plug, id: "api" }]
+        : [])
     : [...accountItems, { title: "Suporte", icon: LifeBuoy, id: "support" }];
 
   const gestaoItems = adminItems.filter((item) =>
