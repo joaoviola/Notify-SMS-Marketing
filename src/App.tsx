@@ -73,7 +73,7 @@ function AppContent() {
           </p>
           <button
             onClick={() => refetchSuperAdmin()}
-            className="px-4 py-2 rounded-md bg-blue-600 text-white text-sm font-medium hover:bg-blue-700"
+            className="marca-botao px-4 py-2 rounded-md text-sm font-medium"
           >
             Tentar novamente
           </button>

@@ -252,7 +252,7 @@ export function WebhookContacts() {
       <Card className="border-0 shadow-lg bg-blue-50">
         <CardContent className="p-6">
           <div className="flex items-start gap-3">
-            <Webhook className="h-6 w-6 text-blue-600 mt-1" />
+            <Webhook className="h-6 w-6 marca-cor mt-1" />
             <div>
               <h3 className="font-medium text-blue-900 mb-2">Sistema de Contatos e Grupos Automáticos:</h3>
               <ul className="text-sm text-blue-800 space-y-1">

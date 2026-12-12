@@ -34,6 +34,14 @@ export interface BlockSchedule {
    * Ausente ou 0 = sem prazo, espera o que for preciso.
    */
   maxWaitDays?: number;
+  /**
+   * Data e hora em que este bloco passa a poder enviar (ISO).
+   *
+   * É o "início da campanha", mas por bloco: a mensagem de lançamento
+   * pode começar numa data e a de reforço noutra, sem precisar de dois
+   * funis. Ausente = vale desde já.
+   */
+  startsAt?: string;
 }
 
 /**

@@ -202,7 +202,7 @@ export function MessagesList() {
           <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Search className="h-5 w-5 text-blue-600" />
+                <Search className="h-5 w-5 marca-cor" />
                 Filtros
               </CardTitle>
             </CardHeader>
@@ -256,7 +256,7 @@ export function MessagesList() {
             <CardHeader>
               <CardTitle className="flex items-center justify-between">
                 <span className="flex items-center gap-2">
-                  <MessageSquare className="h-5 w-5 text-blue-600" />
+                  <MessageSquare className="h-5 w-5 marca-cor" />
                   {total.toLocaleString('pt-BR')} mensagem(ns)
                 </span>
                 {totalPages > 1 && (

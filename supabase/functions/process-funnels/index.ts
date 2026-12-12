@@ -191,7 +191,8 @@ async function advanceRun(
   if (node.type === 'delayNode') {
     const amount = Number(node.data?.amount ?? 1);
     const unit = String(node.data?.unit ?? 'hours');
-    const multiplier = unit === 'minutes' ? 60_000
+    const multiplier = unit === 'seconds' ? 1_000
+      : unit === 'minutes' ? 60_000
       : unit === 'hours' ? 3_600_000
       : 86_400_000; // days
 
@@ -224,6 +225,35 @@ async function advanceRun(
     const operator = String(node.data?.operator ?? 'exists');
     const expected = String(node.data?.value ?? '').toLowerCase();
     const actual = String(run.context?.[field] ?? '').toLowerCase();
+
+    // Este teste não olha o payload: pergunta à base de contatos. Serve
+    // para falar só com quem é novo e poupar crédito com quem já é cliente.
+    if (operator === 'is_contact' || operator === 'is_not_contact') {
+      const { data: jaEContato } = await admin.rpc('contact_exists_for_user', {
+        p_user_id: funnel.user_id,
+        p_phone: run.phone,
+      });
+
+      const resultado = operator === 'is_contact'
+        ? Boolean(jaEContato)
+        : !jaEContato;
+
+      await logStep(
+        admin, run, node, 'evaluated',
+        `${run.phone} ${jaEContato ? 'já é contato' : 'não é contato'} → ${resultado ? 'SIM' : 'NÃO'}`,
+      );
+
+      const destino = findNextNode(canvas, node.id, resultado ? 'yes' : 'no');
+      if (!destino) {
+        await finishRun(admin, run.id, 'completed');
+        return 'done';
+      }
+      await admin
+        .from('funnel_runs')
+        .update({ current_node_id: destino.id, next_run_at: new Date().toISOString(), attempts: 0 })
+        .eq('id', run.id);
+      return 'scheduled';
+    }
 
     // Comparação numérica só quando os dois lados são números
     const numA = Number(actual.replace(',', '.'));
@@ -264,6 +294,25 @@ async function advanceRun(
     // A regra do próprio bloco manda sobre a janela geral do funil: ela é
     // específica ("dia 1 de cada mês às 09:00"), a do funil é só um limite.
     const regra = node.data?.schedule as BlockSchedule | undefined;
+
+    // Início próprio do bloco: antes desta data ele não sai, mesmo que o
+    // resto da regra permita. É a data de campanha, agora por bloco, onde
+    // ela de facto pertence.
+    if (regra?.startsAt) {
+      const inicio = new Date(regra.startsAt);
+      if (!Number.isNaN(inicio.getTime()) && Date.now() < inicio.getTime()) {
+        await admin
+          .from('funnel_runs')
+          .update({ next_run_at: inicio.toISOString() })
+          .eq('id', run.id);
+        await logStep(
+          admin, run, node, 'scheduled',
+          `Bloco só começa em ${inicio.toISOString().slice(0, 16).replace('T', ' ')}`,
+        );
+        return 'scheduled';
+      }
+    }
+
     const allowed = regraValida(regra)
       ? proximoDisparoDoBloco(regra, new Date(), settings.timezone_offset_minutes)
       : nextAllowedTime(funnel, new Date());
@@ -324,7 +373,9 @@ async function advanceRun(
     // valha o que valer o desenho do canvas ou quantos processadores
     // estejam a correr. Um funil que queira repetir de propósito liga
     // allow_resend.
-    if (!funnel.allow_resend) {
+    // O bloco pode exigir não repetir mesmo num funil que permite
+    const naoRepeteEsteBloco = node.data?.noRepeat !== false;
+    if (!funnel.allow_resend || naoRepeteEsteBloco) {
       const { error: reservaErro } = await admin
         .from('funnel_deliveries')
         .insert({
@@ -376,7 +427,7 @@ async function advanceRun(
 
     if (!outcome.ok) {
       // Nada saiu: devolve a reserva para a tentativa seguinte poder enviar
-      if (!funnel.allow_resend) {
+      if (!funnel.allow_resend || node.data?.noRepeat !== false) {
         await admin
           .from('funnel_deliveries')
           .delete()

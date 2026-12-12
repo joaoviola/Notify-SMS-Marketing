@@ -8,7 +8,8 @@
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Clock, Zap, CalendarDays } from "lucide-react";
+import { Clock, Zap, CalendarDays, CalendarClock, Repeat } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
 
 type ScheduleMode = 'imediato' | 'horario' | 'dias_do_mes';
 
@@ -20,6 +21,10 @@ export interface BlockSchedule {
   weekdays?: number[];
   /** Prazo em dias para a mensagem conseguir sair. 0 ou ausente = sem prazo. */
   maxWaitDays?: number;
+  /** Quando este bloco passa a poder enviar (ISO). Ausente = desde já. */
+  startsAt?: string;
+  /** false = pode repetir para o mesmo contato. Ausente/true = uma vez só. */
+  noRepeat?: boolean;
 }
 
 const MODOS: Array<{
@@ -268,6 +273,46 @@ export function BlockScheduleEditor({ value, onChange }: BlockScheduleEditorProp
           </div>
         </>
       )}
+
+      {/* ------------------- Início do bloco ------------------- */}
+      <div className="border-t pt-3">
+        <Label htmlFor="regra-inicio" className="flex items-center gap-1.5 text-xs">
+          <CalendarClock className="h-3.5 w-3.5 marca-cor" />
+          Começa a valer em
+        </Label>
+        <Input
+          id="regra-inicio"
+          type="datetime-local"
+          className="mt-1 h-8 text-xs"
+          value={schedule.startsAt ? schedule.startsAt.slice(0, 16) : ''}
+          onChange={(e) => alterar({
+            startsAt: e.target.value ? new Date(e.target.value).toISOString() : undefined,
+          })}
+        />
+        <p className="mt-1 text-[10px] leading-snug text-gray-500">
+          Antes desta data o bloco não envia, mesmo que a regra acima permita.
+          Vazio = vale desde já. O fim é a própria entrega: saiu, acabou.
+        </p>
+      </div>
+
+      {/* ------------------ Repetição do bloco ------------------ */}
+      <div className="flex items-start justify-between gap-3 border-t pt-3">
+        <div className="min-w-0">
+          <Label htmlFor="regra-repetir" className="flex items-center gap-1.5 text-xs">
+            <Repeat className="h-3.5 w-3.5 marca-cor" />
+            Uma vez por contato
+          </Label>
+          <p className="mt-0.5 text-[10px] leading-snug text-gray-500">
+            Ligado, cada pessoa recebe esta mensagem uma única vez — ainda que
+            volte a entrar no funil. É o que impede o crédito de evaporar.
+          </p>
+        </div>
+        <Switch
+          id="regra-repetir"
+          checked={schedule.noRepeat !== false}
+          onCheckedChange={(v) => alterar({ noRepeat: v })}
+        />
+      </div>
 
       {/* ----------------------- Atalhos ----------------------- */}
       <div>

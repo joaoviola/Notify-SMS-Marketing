@@ -540,7 +540,7 @@ function PasswordCard() {
     <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm max-w-2xl mt-6">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-blue-600" />
+          <KeyRound className="h-5 w-5 marca-cor" />
           Senha de acesso
         </CardTitle>
         <CardDescription>
@@ -836,7 +836,7 @@ export function Settings() {
         </p>
         </div>
         <div className="text-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+          <Loader2 className="h-8 w-8 animate-spin mx-auto marca-cor" />
           <p className="mt-2 text-gray-600">Carregando configurações...</p>
         </div>
       </div>
@@ -869,7 +869,7 @@ export function Settings() {
           <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm max-w-2xl">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <SettingsIcon className="h-5 w-5 text-blue-600" />
+                <SettingsIcon className="h-5 w-5 marca-cor" />
                 Informações Pessoais
               </CardTitle>
             </CardHeader>

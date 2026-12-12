@@ -159,7 +159,7 @@ function FunnelList({ onOpen }: { onOpen: (id: string) => void }) {
 
       {isLoading ? (
         <div className="py-12 text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+          <Loader2 className="h-8 w-8 animate-spin mx-auto marca-cor" />
         </div>
       ) : funnels.length === 0 ? (
         <Card>
@@ -348,7 +348,7 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
   if (isLoading || !funnel) {
     return (
       <div className="py-16 text-center">
-        <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+        <Loader2 className="h-8 w-8 animate-spin mx-auto marca-cor" />
       </div>
     );
   }
@@ -406,7 +406,7 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
                 saveMutation.mutate({ status: 'active' });
               }}
               disabled={saveMutation.isPending}
-              className="bg-green-600 hover:bg-green-700"
+              className="marca-botao"
             >
               <Play className="h-4 w-4 mr-2" />
               Ativar
@@ -684,10 +684,6 @@ function FunnelRules({
 }) {
   const [rules, setRules] = useState({
     sender_name: funnel.sender_name ?? '',
-    starts_at: toLocalInput(funnel.starts_at),
-    ends_at: toLocalInput(funnel.ends_at),
-    send_window_start: funnel.send_window_start?.slice(0, 5) ?? '',
-    send_window_end: funnel.send_window_end?.slice(0, 5) ?? '',
     active_weekdays: funnel.active_weekdays ?? [0, 1, 2, 3, 4, 5, 6],
     allow_resend: Boolean(funnel.allow_resend),
   });
@@ -706,11 +702,13 @@ function FunnelRules({
       <Card className="border-0 shadow-sm">
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <Calendar className="h-4 w-4 text-blue-600" />
-            Quando a automação pode disparar
+            <Calendar className="h-4 w-4 marca-cor" />
+            Regras gerais do funil
           </CardTitle>
           <CardDescription>
-            Fora destas regras, as mensagens esperam a próxima janela permitida.
+            O remetente e os dias valem para todo o funil. A data de início e a
+            hora de cada mensagem ficam na regra do próprio bloco, no canvas —
+            é lá que se decide quando cada uma sai.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -734,48 +732,6 @@ function FunnelRules({
             <p className="text-xs text-gray-500 mt-1">
               Cada bloco de mensagem pode sobrescrever este remetente.
             </p>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="rules-start">Início da campanha</Label>
-              <Input
-                id="rules-start"
-                type="datetime-local"
-                value={rules.starts_at}
-                onChange={(e) => setRules((p) => ({ ...p, starts_at: e.target.value }))}
-              />
-            </div>
-            <div>
-              <Label htmlFor="rules-end">Fim da campanha</Label>
-              <Input
-                id="rules-end"
-                type="datetime-local"
-                value={rules.ends_at}
-                onChange={(e) => setRules((p) => ({ ...p, ends_at: e.target.value }))}
-              />
-            </div>
-          </div>
-
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div>
-              <Label htmlFor="rules-window-start">Enviar a partir das</Label>
-              <Input
-                id="rules-window-start"
-                type="time"
-                value={rules.send_window_start}
-                onChange={(e) => setRules((p) => ({ ...p, send_window_start: e.target.value }))}
-              />
-            </div>
-            <div>
-              <Label htmlFor="rules-window-end">Até às</Label>
-              <Input
-                id="rules-window-end"
-                type="time"
-                value={rules.send_window_end}
-                onChange={(e) => setRules((p) => ({ ...p, send_window_end: e.target.value }))}
-              />
-            </div>
           </div>
 
           <div>
@@ -834,22 +790,8 @@ function FunnelRules({
             className="w-full"
             disabled={saving}
             onClick={() => {
-              if (rules.send_window_start && rules.send_window_end
-                  && rules.send_window_start >= rules.send_window_end) {
-                toast.error("O horário final precisa ser depois do inicial.");
-                return;
-              }
-              if (rules.starts_at && rules.ends_at
-                  && new Date(rules.starts_at) >= new Date(rules.ends_at)) {
-                toast.error("A data final precisa ser depois da inicial.");
-                return;
-              }
               onSave({
                 sender_name: rules.sender_name || null,
-                starts_at: rules.starts_at ? new Date(rules.starts_at).toISOString() : null,
-                ends_at: rules.ends_at ? new Date(rules.ends_at).toISOString() : null,
-                send_window_start: rules.send_window_start || null,
-                send_window_end: rules.send_window_end || null,
                 active_weekdays: rules.active_weekdays,
                 allow_resend: rules.allow_resend,
               });

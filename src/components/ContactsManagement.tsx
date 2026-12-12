@@ -4,7 +4,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import {
+  Dialog, DialogContent, DialogDescription, DialogFooter,
+  DialogHeader, DialogTitle, DialogTrigger,
+} from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,7 +16,11 @@ import {
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Users, Plus, Pencil, Trash2, UserPlus, Phone, Mail, Group, Upload } from "lucide-react";
+import { exportarContatosExcel } from "@/lib/exportarContatos";
+import {
+  Users, Plus, Pencil, Trash2, UserPlus, Phone, Mail, Group, Upload,
+  FolderPlus, FileDown, Loader2,
+} from "lucide-react";
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ExcelUpload } from "./ExcelUpload";
@@ -33,7 +40,8 @@ import {
   addContactToGroup,
   removeContactFromGroup,
   type Contact,
-  type ContactGroup
+  type ContactGroup,
+  createGroupFromContacts,
 } from "@/services/supabaseApi";
 
 export function ContactsManagement() {
@@ -57,6 +65,9 @@ export function ContactsManagement() {
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [confirmBulkDelete, setConfirmBulkDelete] = useState(false);
   const [groupToDelete, setGroupToDelete] = useState<ContactGroup | null>(null);
+  // Criar grupo a partir do que esta selecionado
+  const [showCreateFromSelection, setShowCreateFromSelection] = useState(false);
+  const [newGroupName, setNewGroupName] = useState("");
 
   const queryClient = useQueryClient();
 
@@ -130,6 +141,32 @@ export function ContactsManagement() {
     },
     onError: (error: Error) => toast.error(error.message || "Erro ao excluir contatos"),
   });
+
+  const grupoDaSelecaoMutation = useMutation({
+    mutationFn: () => createGroupFromContacts(newGroupName, selectedIds),
+    onSuccess: (r) => {
+      toast.success(`Grupo "${r.name}" com ${r.added} contato(s).`);
+      setShowCreateFromSelection(false);
+      setNewGroupName("");
+      setSelectedIds([]);
+      queryClient.invalidateQueries({ queryKey: ['contactGroups'] });
+      queryClient.invalidateQueries({ queryKey: ['contacts'] });
+    },
+    onError: (error: Error) => toast.error(error.message),
+  });
+
+  /** Baixa em Excel o que esta selecionado, ou a lista inteira. */
+  const baixarExcel = (apenasSelecionados: boolean) => {
+    const lista = apenasSelecionados
+      ? contacts.filter((c) => selectedIds.includes(c.id))
+      : contacts;
+    try {
+      exportarContatosExcel(lista, apenasSelecionados ? 'contatos-selecionados' : 'contatos');
+      toast.success(`${lista.length} contato(s) exportado(s).`);
+    } catch (error) {
+      toast.error((error as Error).message);
+    }
+  };
 
   // Quantos contatos somem junto com o grupo (os que não estão em nenhum outro)
   const { data: orphanCount = 0 } = useQuery({
@@ -340,23 +377,39 @@ export function ContactsManagement() {
             <CardHeader>
               <div className="flex items-center justify-between">
                 <CardTitle className="flex items-center gap-2">
-                  <Users className="h-5 w-5 text-blue-600" />
+                  <Users className="h-5 w-5 marca-cor" />
                   Contatos ({contacts.length})
                   {selectedIds.length > 0 && (
-                    <span className="text-sm font-normal text-blue-600">
+                    <span className="text-sm font-normal marca-cor">
                       · {selectedIds.length} selecionado(s)
                     </span>
                   )}
                 </CardTitle>
                 <div className="flex gap-2">
                   {selectedIds.length > 0 && (
-                    <Button
-                      variant="destructive"
-                      onClick={() => setConfirmBulkDelete(true)}
-                      disabled={bulkDeleteMutation.isPending}
-                    >
-                      <Trash2 className="h-4 w-4 mr-2" />
-                      Excluir {selectedIds.length}
+                    <>
+                      <Button className="marca-botao" onClick={() => setShowCreateFromSelection(true)}>
+                        <FolderPlus className="h-4 w-4 mr-2" />
+                        Criar grupo ({selectedIds.length})
+                      </Button>
+                      <Button variant="outline" onClick={() => baixarExcel(true)}>
+                        <FileDown className="h-4 w-4 mr-2" />
+                        Baixar seleção
+                      </Button>
+                      <Button
+                        variant="destructive"
+                        onClick={() => setConfirmBulkDelete(true)}
+                        disabled={bulkDeleteMutation.isPending}
+                      >
+                        <Trash2 className="h-4 w-4 mr-2" />
+                        Excluir {selectedIds.length}
+                      </Button>
+                    </>
+                  )}
+                  {selectedIds.length === 0 && contacts.length > 0 && (
+                    <Button variant="outline" onClick={() => baixarExcel(false)}>
+                      <FileDown className="h-4 w-4 mr-2" />
+                      Baixar Excel
                     </Button>
                   )}
                   <Button
@@ -776,6 +829,42 @@ export function ContactsManagement() {
       />
 
       {/* Exclusão em massa de contatos */}
+      {/* Criar grupo com o que esta selecionado */}
+      <Dialog open={showCreateFromSelection} onOpenChange={setShowCreateFromSelection}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Criar grupo com a seleção</DialogTitle>
+            <DialogDescription>
+              {selectedIds.length} contato(s) entram neste grupo. Se já existir um
+              grupo com o mesmo nome, eles são adicionados nele.
+            </DialogDescription>
+          </DialogHeader>
+          <div>
+            <Label htmlFor="novo-grupo">Nome do grupo</Label>
+            <Input
+              id="novo-grupo"
+              value={newGroupName}
+              onChange={(e) => setNewGroupName(e.target.value)}
+              placeholder="Clientes de Luanda, Lista de dezembro…"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && newGroupName.trim()) grupoDaSelecaoMutation.mutate();
+              }}
+            />
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreateFromSelection(false)}>Cancelar</Button>
+            <Button
+              className="marca-botao"
+              disabled={!newGroupName.trim() || grupoDaSelecaoMutation.isPending}
+              onClick={() => grupoDaSelecaoMutation.mutate()}
+            >
+              {grupoDaSelecaoMutation.isPending && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+              Criar grupo
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <AlertDialog open={confirmBulkDelete} onOpenChange={setConfirmBulkDelete}>
         <AlertDialogContent>
           <AlertDialogHeader>

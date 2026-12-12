@@ -130,7 +130,7 @@ export function WebhookVariablePicker({
       <CardHeader className="pb-3">
         <CardTitle className="flex items-center justify-between gap-2 text-base">
           <span className="flex items-center gap-2">
-            <Braces className="h-4 w-4 text-blue-600" />
+            <Braces className="h-4 w-4 marca-cor" />
             Variáveis disponíveis
           </span>
           <Button

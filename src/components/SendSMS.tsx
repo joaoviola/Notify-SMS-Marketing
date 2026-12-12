@@ -262,7 +262,7 @@ export function SendSMS() {
           <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-blue-600" />
+                <MessageSquare className="h-5 w-5 marca-cor" />
                 Composicao da Mensagem
               </CardTitle>
             </CardHeader>
@@ -488,7 +488,7 @@ export function SendSMS() {
             </CardHeader>
             <CardContent>
               <div className="text-center">
-                <div className="text-3xl font-bold text-blue-600">
+                <div className="text-3xl font-bold marca-cor">
                   {balance.toLocaleString('pt-BR')}
                 </div>
                 <p className="text-sm text-gray-600">
@@ -528,7 +528,7 @@ export function SendSMS() {
               </div>
               <div className="pt-2 border-t flex justify-between font-medium">
                 <span>Custo estimado:</span>
-                <span className="text-blue-600">{estimatedCost.toLocaleString('pt-BR')} créditos</span>
+                <span className="marca-cor">{estimatedCost.toLocaleString('pt-BR')} créditos</span>
               </div>
               <div className="pt-2 border-t space-y-1">
                 <div className="flex items-center gap-2 text-xs text-gray-600">

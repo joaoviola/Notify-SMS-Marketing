@@ -115,6 +115,8 @@ const CanvasUiContext = createContext<{
 
 /** Leitura em português de cada teste, para a frase que explica a condição. */
 const OPERADOR_TEXTO: Record<string, string> = {
+  is_contact: 'já estiver na minha base de contatos',
+  is_not_contact: 'ainda não estiver na minha base de contatos',
   not_empty: 'estiver preenchido',
   empty: 'estiver vazio',
   equals: 'for igual a',
@@ -249,7 +251,9 @@ function MessageNode({ id, data, selected }: NodeProps) {
 function DelayNode({ id, data, selected }: NodeProps) {
   const amount = Number(data?.amount ?? 1);
   const unit = String(data?.unit ?? 'hours');
-  const label = unit === 'minutes' ? 'minuto' : unit === 'hours' ? 'hora' : 'dia';
+  const label = unit === 'seconds' ? 'segundo'
+    : unit === 'minutes' ? 'minuto'
+    : unit === 'hours' ? 'hora' : 'dia';
   const pos = useHandlePositions();
   const onDelete = useDeleteNode(id);
   return (
@@ -876,6 +880,7 @@ function FunnelCanvasInner({
                       >
                         <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
                         <SelectContent>
+                          <SelectItem value="seconds">Segundos</SelectItem>
                           <SelectItem value="minutes">Minutos</SelectItem>
                           <SelectItem value="hours">Horas</SelectItem>
                           <SelectItem value="days">Dias</SelectItem>
@@ -885,6 +890,7 @@ function FunnelCanvasInner({
                   </div>
                   <div className="flex gap-1 flex-wrap">
                     {[
+                      { a: 30, u: 'seconds', l: '30 s' },
                       { a: 5, u: 'minutes', l: '5 min' },
                       { a: 1, u: 'hours', l: '1 h' },
                       { a: 24, u: 'hours', l: '1 dia' },
@@ -909,6 +915,8 @@ function FunnelCanvasInner({
                 </>
               ) : (
                 <>
+                  {!['is_contact', 'is_not_contact']
+                    .includes(String(selectedNode.data?.operator ?? '')) && (
                   <div>
                     <Label htmlFor="node-field" className="text-xs">Campo a verificar</Label>
                     {/* Sempre digitável: o campo pode vir de um webhook que
@@ -937,6 +945,7 @@ function FunnelCanvasInner({
                       </div>
                     )}
                   </div>
+                  )}
 
                   <div>
                     <Label className="text-xs">Teste</Label>
@@ -946,6 +955,8 @@ function FunnelCanvasInner({
                     >
                       <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
                       <SelectContent>
+                        <SelectItem value="is_not_contact">Ainda não é meu contato</SelectItem>
+                        <SelectItem value="is_contact">Já é meu contato</SelectItem>
                         <SelectItem value="not_empty">Está preenchido</SelectItem>
                         <SelectItem value="empty">Está vazio</SelectItem>
                         <SelectItem value="equals">É igual a</SelectItem>
@@ -959,7 +970,8 @@ function FunnelCanvasInner({
                     </Select>
                   </div>
 
-                  {!['not_empty', 'empty'].includes(String(selectedNode.data?.operator ?? 'not_empty')) && (
+                  {!['not_empty', 'empty', 'is_contact', 'is_not_contact']
+                    .includes(String(selectedNode.data?.operator ?? 'not_empty')) && (
                     <div>
                       <Label htmlFor="node-value" className="text-xs">Valor de comparação</Label>
                       <Input
@@ -973,6 +985,16 @@ function FunnelCanvasInner({
                   )}
 
                   {/* Lê a regra em voz alta, para não restar dúvida */}
+                  {['is_contact', 'is_not_contact']
+                    .includes(String(selectedNode.data?.operator ?? '')) ? (
+                    <p className="rounded border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] text-blue-900">
+                      Se o telemóvel de quem entrou{' '}
+                      <strong>{OPERADOR_TEXTO[String(selectedNode.data?.operator)]}</strong>,
+                      segue pelo <strong className="text-green-700">SIM</strong>.
+                      Senão, pelo <strong className="text-red-700">NÃO</strong>.
+                      Não usa campo do formulário: pergunta direto à sua base.
+                    </p>
+                  ) : (
                   <p className="rounded border border-blue-200 bg-blue-50 px-2 py-1.5 text-[11px] text-blue-900">
                     Se <strong>{String(selectedNode.data?.field ?? '(escolha o campo)')}</strong>{' '}
                     {OPERADOR_TEXTO[String(selectedNode.data?.operator ?? 'not_empty')] ?? ''}
@@ -981,6 +1003,7 @@ function FunnelCanvasInner({
                     , segue pelo <strong className="text-green-700">SIM</strong>.
                     Senão, pelo <strong className="text-red-700">NÃO</strong>.
                   </p>
+                  )}
 
                   <Alert className="py-2">
                     <Info className="h-3.5 w-3.5" />

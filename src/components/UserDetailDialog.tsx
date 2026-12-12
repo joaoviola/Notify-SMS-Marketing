@@ -80,7 +80,7 @@ export function UserDetailDialog({
 
         {isLoading ? (
           <div className="py-12 text-center">
-            <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+            <Loader2 className="h-8 w-8 animate-spin mx-auto marca-cor" />
           </div>
         ) : error ? (
           <Alert variant="destructive">

@@ -109,7 +109,7 @@ function UserSenderView() {
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm lg:col-span-1">
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-base">
-            <Plus className="h-4 w-4 text-blue-600" />
+            <Plus className="h-4 w-4 marca-cor" />
             Solicitar Remetente
           </CardTitle>
           <CardDescription>

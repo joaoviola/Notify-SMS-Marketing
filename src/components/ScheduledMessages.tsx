@@ -164,7 +164,7 @@ export function ScheduledMessages() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-12">
-          <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+          <Loader2 className="h-8 w-8 animate-spin marca-cor" />
           <span className="ml-2 text-gray-600">Carregando agendamentos...</span>
         </div>
       ) : allScheduled.length === 0 ? (
@@ -195,7 +195,7 @@ export function ScheduledMessages() {
                     <div className="flex items-center gap-3">
                       <div className={`p-2 rounded-lg ${isSMS ? 'bg-blue-100' : 'bg-purple-100'}`}>
                         {isSMS
-                          ? <MessageSquare className="h-4 w-4 text-blue-600" />
+                          ? <MessageSquare className="h-4 w-4 marca-cor" />
                           : <Bell className="h-4 w-4 marca-cor" />}
                       </div>
                       <div>

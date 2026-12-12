@@ -184,9 +184,18 @@ export async function intakeContact(
     contactId = created.id;
   }
 
-  if (funnel.contact_group_id && contactId) {
+  // O grupo é garantido aqui, não assumido. Um funil criado sem grupo
+  // deixava o contato do webhook solto, sem lista para disparar depois —
+  // e a pessoa tinha de montar o grupo à mão.
+  let grupoId = funnel.contact_group_id as string | null;
+  if (!grupoId) {
+    const { data } = await admin.rpc('ensure_funnel_group', { p_funnel_id: funnel.id });
+    grupoId = (data as string | null) ?? null;
+  }
+
+  if (grupoId && contactId) {
     await admin.from('contact_group_members').upsert(
-      { contact_id: contactId, group_id: funnel.contact_group_id },
+      { contact_id: contactId, group_id: grupoId },
       { onConflict: 'contact_id,group_id', ignoreDuplicates: true },
     );
   }

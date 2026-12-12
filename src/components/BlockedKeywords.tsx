@@ -313,7 +313,7 @@ function TesterCard() {
     <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
       <CardHeader>
         <CardTitle className="flex items-center gap-2 text-base">
-          <FlaskConical className="h-4 w-4 text-blue-600" />
+          <FlaskConical className="h-4 w-4 marca-cor" />
           Testar uma mensagem
         </CardTitle>
         <CardDescription>

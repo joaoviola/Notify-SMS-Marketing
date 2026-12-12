@@ -134,10 +134,10 @@ export function FunnelContacts({ funnel }: { funnel: Funnel }) {
         <CardHeader>
           <CardTitle className="flex items-center justify-between gap-3 flex-wrap text-base">
             <span className="flex items-center gap-2">
-              <Users className="h-4 w-4 text-blue-600" />
+              <Users className="h-4 w-4 marca-cor" />
               {contacts.length} contato(s) captado(s)
               {selectedIds.length > 0 && (
-                <span className="text-sm font-normal text-blue-600">
+                <span className="text-sm font-normal marca-cor">
                   · {selectedIds.length} selecionado(s)
                 </span>
               )}

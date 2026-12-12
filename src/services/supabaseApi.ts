@@ -790,3 +790,21 @@ export const countContactsOnlyInGroup = async (groupId: string): Promise<number>
   );
   return ids.filter((id) => !otherGroups.has(id)).length;
 };
+
+/**
+ * Cria um grupo já com os contatos selecionados dentro.
+ *
+ * Reaproveita grupo com o mesmo nome em vez de duplicar, e ignora quem já
+ * estava lá — chamar de novo não estraga nada.
+ */
+export const createGroupFromContacts = async (
+  name: string,
+  contactIds: string[],
+): Promise<{ group_id: string; name: string; added: number }> => {
+  const { data, error } = await supabase.rpc('create_group_from_contacts', {
+    p_name: name,
+    p_contact_ids: contactIds,
+  });
+  if (error) throw new Error(error.message);
+  return data as unknown as { group_id: string; name: string; added: number };
+};

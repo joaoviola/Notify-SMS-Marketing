@@ -745,6 +745,9 @@ isOneToOne: false
 "compact_text":
 { Args: { "p_text": string }; Returns: string
                            },
+"contact_exists_for_user":
+{ Args: { "p_phone": string,"p_user_id": string }; Returns: boolean
+                           },
 "count_recent_submissions":
 { Args: { "p_funnel_id": string,"p_ip_hash": string,"p_session_id": string,"p_window_minutes": number }; Returns: number
                            },
@@ -794,6 +797,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"create_group_from_contacts":
+{ Args: { "p_contact_ids": (string)[],"p_name": string }; Returns: Json
+                           },
 "debit_credits":
 { Args: { "p_amount": number,"p_reason"?: string,"p_user_id": string }; Returns: Json
                            },
@@ -806,10 +812,16 @@ isOneToOne: false
 "effective_permissions":
 { Args: { "p_user_id": string }; Returns: (string)[]
                            },
+"ensure_funnel_group":
+{ Args: { "p_funnel_id": string }; Returns: string
+                           },
 "flatten_jsonb":
 { Args: { "p_data": Json,"p_prefix"?: string }; Returns: {
               "path": string,"value": string,"value_type": string
             }[]
+                           },
+"funnel_already_served":
+{ Args: { "p_funnel_id": string,"p_phone": string }; Returns: boolean
                            },
 "funnel_contact_exists":
 { Args: { "p_phone": string,"p_slug": string }; Returns: Json

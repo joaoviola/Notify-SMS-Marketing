@@ -262,14 +262,14 @@ export function UserManagement() {
       <Card className="border-0 shadow-lg bg-white/80 backdrop-blur-sm">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5 text-blue-600" />
+            <Users className="h-5 w-5 marca-cor" />
             Lista de Usuários
           </CardTitle>
         </CardHeader>
         <CardContent>
           {isLoading ? (
             <div className="text-center py-10">
-              <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-600" />
+              <Loader2 className="h-8 w-8 animate-spin mx-auto marca-cor" />
               <p className="mt-2 text-gray-600">Carregando usuários...</p>
             </div>
           ) : tenants.length === 0 ? (

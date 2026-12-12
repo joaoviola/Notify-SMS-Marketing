@@ -291,7 +291,7 @@ export function FunnelFormBuilder({ funnel, onSave, saving }: FunnelFormBuilderP
             <Card>
               <CardHeader className="pb-3">
                 <CardTitle className="text-base flex items-center gap-2">
-                  <ImageIcon className="h-4 w-4 text-blue-600" />
+                  <ImageIcon className="h-4 w-4 marca-cor" />
                   Logo e banner
                 </CardTitle>
                 <CardDescription>

@@ -137,7 +137,7 @@ export function Credits() {
       <Card className="border-0 shadow-lg">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <CreditCard className="h-5 w-5 text-blue-600" />
+            <CreditCard className="h-5 w-5 marca-cor" />
             Histórico de Créditos
             {loadingLogs && (
               <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600 ml-2" />

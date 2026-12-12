@@ -160,7 +160,7 @@ export function TeamManagement() {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
-            <Users className="h-4 w-4 text-blue-600" />
+            <Users className="h-4 w-4 marca-cor" />
             Membros
             <span className="ml-auto text-sm font-normal text-gray-500">
               {staff.length}
@@ -306,7 +306,7 @@ export function TeamManagement() {
             <div>
               <div className="flex items-center justify-between">
                 <Label className="flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-blue-600" />
+                  <ShieldCheck className="h-3.5 w-3.5 marca-cor" />
                   Acesso por recurso
                 </Label>
                 <Button

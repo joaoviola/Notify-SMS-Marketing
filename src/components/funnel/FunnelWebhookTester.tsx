@@ -161,7 +161,7 @@ export function FunnelWebhookTester({ funnel }: FunnelWebhookTesterProps) {
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
-            <FlaskConical className="h-4 w-4 text-blue-600" />
+            <FlaskConical className="h-4 w-4 marca-cor" />
             Testar a conexão
           </CardTitle>
           <CardDescription>
@@ -190,7 +190,7 @@ export function FunnelWebhookTester({ funnel }: FunnelWebhookTesterProps) {
 
           {escutando && (
             <Alert className="border-blue-200 bg-blue-50">
-              <Radio className="h-4 w-4 text-blue-600 animate-pulse" />
+              <Radio className="h-4 w-4 marca-cor animate-pulse" />
               <AlertDescription className="text-xs text-blue-800">
                 Aguardando um envio. Dispare um teste na outra ferramenta — assim
                 que chegar, as variáveis aparecem aqui.
