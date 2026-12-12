@@ -1,84 +1,87 @@
 # Notify SMS
 
-Plataforma multi-tenant de SMS marketing com **Twilio**, bloqueio de conteudo por
+Plataforma multi-inquilino de SMS marketing para o mercado angolano (+244),
+com automação multietapa, formulários públicos, bloqueio de conteúdo por
 palavras-chave e controle de remetentes aprovados.
 
-> **Configuracao e operacao: veja [OPERACAO.md](OPERACAO.md).**
-> Antes de enviar e preciso (1) configurar a Twilio, (2) ter um remetente aprovado
-> e (3) definir a politica de creditos.
+> **Configuração e operação: veja [OPERACAO.md](OPERACAO.md).**
+> Antes de enviar é preciso (1) configurar o provedor, (2) ter um remetente
+> aprovado e (3) definir a política de créditos.
 
 ---
 
-# Welcome to your Lovable project
+## O que o sistema faz
 
-## Project info
+- **Envio em massa** para listas e grupos, com contagem de segmentos e débito
+  de créditos por mensagem.
+- **Automação multietapa** num canvas: blocos de mensagem, espera e condição,
+  cada um com a sua regra de horário. Roda no servidor — continua a disparar
+  com o painel fechado.
+- **Formulário público** por automação, com link próprio, QR code com o logo
+  no centro, layout multietapa e proteção anti-abuso.
+- **Webhooks** que descobrem as variáveis sozinhos: aponte qualquer ferramenta
+  para o endereço do funil e os campos aparecem prontos para usar no texto.
+- **Planos e licenças**: o cliente pede, a administração aprova, o crédito
+  entra. O provedor de envio nunca aparece para o inquilino.
+- **Equipe** com funções (comercial, gestor, suporte, operações) e permissão
+  por recurso.
+- **Suporte** lado a lado, com transferência de caso entre a equipe.
+- **API pública** por chave, no escopo da conta e consumindo os créditos dela.
+- **Marca branca**: nome, slogan, cores e logotipo definidos pela administração.
 
-**URL**: https://lovable.dev/projects/a190d6f7-4817-4f76-a99b-de5c76ad1231
+## Como rodar
 
-## How can I edit this code?
-
-There are several ways of editing your application.
-
-**Use Lovable**
-
-Simply visit the [Lovable Project](https://lovable.dev/projects/a190d6f7-4817-4f76-a99b-de5c76ad1231) and start prompting.
-
-Changes made via Lovable will be committed automatically to this repo.
-
-**Use your preferred IDE**
-
-If you want to work locally using your own IDE, you can clone this repo and push changes. Pushed changes will also be reflected in Lovable.
-
-The only requirement is having Node.js & npm installed - [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating)
-
-Follow these steps:
+Requer Node.js, npm e Docker (para o Supabase local).
 
 ```sh
-# Step 1: Clone the repository using the project's Git URL.
-git clone <YOUR_GIT_URL>
+# 1. Dependências
+npm install
 
-# Step 2: Navigate to the project directory.
-cd <YOUR_PROJECT_NAME>
+# 2. Supabase local (banco, auth, storage e Edge Functions)
+npx supabase start
+npx supabase migration up
 
-# Step 3: Install the necessary dependencies.
-npm i
+# 3. Variáveis de ambiente
+cp .env.example .env
 
-# Step 4: Start the development server with auto-reloading and an instant preview.
+# 4. Aplicação
 npm run dev
 ```
 
-**Edit a file directly in GitHub**
+O painel sobe em `http://localhost:8080`.
 
-- Navigate to the desired file(s).
-- Click the "Edit" button (pencil icon) at the top right of the file view.
-- Make your changes and commit the changes.
+## Verificação
 
-**Use GitHub Codespaces**
+```sh
+npm run verify     # tipos + lint + build
+npm run typecheck  # só os tipos
+```
 
-- Navigate to the main page of your repository.
-- Click on the "Code" button (green button) near the top right.
-- Select the "Codespaces" tab.
-- Click on "New codespace" to launch a new Codespace environment.
-- Edit files directly within the Codespace and commit and push your changes once you're done.
+> O `tsconfig.json` da raiz é só um índice de referências (`"files": []`), por
+> isso `npx tsc --noEmit` não verifica nada. Use sempre `npm run typecheck`,
+> que aponta para o `tsconfig.app.json`.
 
-## What technologies are used for this project?
+## Destravar o acesso
 
-This project is built with:
+Perdeu a senha do super admin e não há e-mail configurado:
 
-- Vite
-- TypeScript
-- React
-- shadcn-ui
-- Tailwind CSS
+```sh
+node scripts/redefinir-senha.mjs seu@email.com NovaSenha123
+```
 
-## How can I deploy this project?
+## Antes de publicar em produção
 
-Simply open [Lovable](https://lovable.dev/projects/a190d6f7-4817-4f76-a99b-de5c76ad1231) and click on Share -> Publish.
+Rode o pré-voo contra o banco de produção. Ele só lê:
 
-## Can I connect a custom domain to my Lovable project?
+```sh
+npx supabase db execute --file scripts/pre-voo-producao.sql --linked
+```
 
-Yes, you can!
+Ele mostra o que ficaria sem permissão depois do fechamento de segurança, se
+as falhas críticas estão abertas naquele banco, onde o anônimo ainda escreve e
+se o histórico de migrações bate com este repositório.
 
-To connect a domain, navigate to Project > Settings > Domains and click Connect Domain.
+## Tecnologias
 
-Read more here: [Setting up a custom domain](https://docs.lovable.dev/tips-tricks/custom-domain#step-by-step-guide)
+Vite · React · TypeScript · Tailwind · shadcn/ui · TanStack Query ·
+Supabase (Postgres, RLS, Edge Functions em Deno, Storage, Auth)
