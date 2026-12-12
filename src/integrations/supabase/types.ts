@@ -770,6 +770,11 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"admin_staff_activity":
+{ Args: { "p_days"?: number,"p_limit"?: number,"p_user_id"?: string }; Returns: {
+              "acao": string,"ator": string,"ator_id": string,"detalhe": string,"funcao": string,"quando": string,"remetente": string
+            }[]
+                           },
 "assign_support_ticket":
 { Args: { "p_assignee_id": string,"p_ticket_id": string }; Returns: undefined
                            },

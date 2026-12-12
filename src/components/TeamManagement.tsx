@@ -23,11 +23,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   Users, UserPlus, ShieldCheck, Loader2, Settings2, Crown, Info, UserMinus,
-  UserRoundPlus, KeyRound, Smartphone, Mail,
+  UserRoundPlus, KeyRound, Smartphone, Mail, History, LogIn, Send,
+  Coins, BadgeCheck, MessageSquare, RefreshCw,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
-  listStaff, listStaffCandidates, setStaffRole, createStaffMember,
+  listStaff, listStaffCandidates, setStaffRole, createStaffMember, listStaffActivity,
   STAFF_ROLE_LABELS, PERMISSION_GROUPS, DEFAULT_ROLE_PERMISSIONS,
   type StaffMember, type StaffRole,
 } from "@/services/platformApi";
@@ -50,6 +51,132 @@ const ROLE_BADGE: Record<StaffRole, string> = {
 const PERMISSION_LABELS: Record<string, string> = Object.fromEntries(
   PERMISSION_GROUPS.flatMap((g) => g.items.map((i) => [i.key, i.label])),
 );
+
+/** Ícone por tipo de ação, para o olho achar o que procura. */
+const ICONE_ACAO: Record<string, typeof LogIn> = {
+  'Entrou no sistema': LogIn,
+  'Enviou mensagem': Send,
+  'Criou remetente': BadgeCheck,
+  'Recebeu crédito': Coins,
+  'Gastou crédito': Coins,
+  'Respondeu no suporte': MessageSquare,
+};
+
+/**
+ * O que a equipe andou a fazer.
+ *
+ * Entradas, envios com o remetente usado, remetentes criados, movimentos
+ * de crédito e respostas no suporte — numa linha do tempo só, porque
+ * auditar em cinco telas diferentes ninguém faz.
+ */
+function RastoDaEquipe({ membros }: { membros: StaffMember[] }) {
+  const [filtro, setFiltro] = useState<string>('todos');
+  const [dias, setDias] = useState(30);
+
+  const { data: eventos = [], isLoading, refetch, isFetching } = useQuery({
+    queryKey: ['staff-activity', filtro, dias],
+    queryFn: () => listStaffActivity(filtro === 'todos' ? undefined : filtro, dias),
+  });
+
+  const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', {
+    day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
+  });
+
+  return (
+    <Card>
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex flex-wrap items-center gap-2">
+          <History className="h-4 w-4 marca-cor" />
+          Rasto da equipe
+          <span className="text-sm font-normal text-gray-500">{eventos.length} registo(s)</span>
+          <Button
+            variant="ghost" size="sm" className="ml-auto h-7"
+            onClick={() => refetch()} disabled={isFetching}
+          >
+            <RefreshCw className={`h-3.5 w-3.5 ${isFetching ? 'animate-spin' : ''}`} />
+          </Button>
+        </CardTitle>
+        <CardDescription>
+          Quem entrou e quando, o que enviou e com que remetente, o que criou.
+          Só você vê isto.
+        </CardDescription>
+      </CardHeader>
+
+      <CardContent className="space-y-3">
+        <div className="flex flex-wrap gap-2">
+          <Select value={filtro} onValueChange={setFiltro}>
+            <SelectTrigger className="h-8 w-56 text-xs">
+              <SelectValue placeholder="Toda a equipe" />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="todos">Toda a equipe</SelectItem>
+              {membros.map((m) => (
+                <SelectItem key={m.user_id} value={m.user_id}>
+                  {m.full_name ?? 'Sem nome'}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <div className="flex gap-1">
+            {[7, 30, 90].map((d) => (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDias(d)}
+                className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
+                  dias === d ? 'marca-botao' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                {d} dias
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {isLoading ? (
+          <div className="py-8 text-center">
+            <Loader2 className="mx-auto h-5 w-5 animate-spin text-gray-400" />
+          </div>
+        ) : eventos.length === 0 ? (
+          <p className="py-8 text-center text-sm text-gray-500">
+            Nada registado neste período.
+          </p>
+        ) : (
+          <div className="max-h-[26rem] space-y-1 overflow-y-auto pr-1">
+            {eventos.map((e, i) => {
+              const Icone = ICONE_ACAO[e.acao] ?? History;
+              return (
+                <div
+                  key={`${e.quando}-${i}`}
+                  className="flex items-start gap-2.5 rounded-lg border p-2"
+                >
+                  <Icone className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gray-400" />
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs">
+                      <strong className="text-gray-900">{e.ator}</strong>
+                      <span className="text-gray-400"> · {e.funcao} · </span>
+                      <span className="text-gray-700">{e.acao}</span>
+                    </p>
+                    {e.detalhe && (
+                      <p className="truncate text-[11px] text-gray-500">{e.detalhe}</p>
+                    )}
+                  </div>
+                  <div className="shrink-0 text-right">
+                    <p className="text-[11px] text-gray-500">{quando(e.quando)}</p>
+                    {e.remetente && e.remetente !== '—' && (
+                      <p className="text-[10px] text-gray-400">via {e.remetente}</p>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
 
 export function TeamManagement() {
   const queryClient = useQueryClient();
@@ -299,6 +426,8 @@ export function TeamManagement() {
           )}
         </CardContent>
       </Card>
+
+      <RastoDaEquipe membros={staff} />
 
       {/* ----------------------- Criar equipe ----------------------- */}
       <Dialog open={criarOpen} onOpenChange={setCriarOpen}>

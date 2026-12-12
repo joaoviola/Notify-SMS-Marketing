@@ -628,3 +628,28 @@ export const createOwnSender = async (input: {
   });
   if (error) throw new Error(error.message);
 };
+
+/** Uma linha do rasto da equipe. */
+export interface StaffActivity {
+  quando: string;
+  ator_id: string;
+  ator: string;
+  funcao: string;
+  acao: string;
+  detalhe: string | null;
+  remetente: string | null;
+}
+
+/** Tudo o que a equipe fez: entradas, envios, remetentes, créditos, suporte. */
+export const listStaffActivity = async (
+  userId?: string,
+  days = 30,
+): Promise<StaffActivity[]> => {
+  const { data, error } = await supabase.rpc('admin_staff_activity', {
+    p_user_id: userId ?? null,
+    p_days: days,
+    p_limit: 300,
+  });
+  if (error) throw new Error(error.message);
+  return (data ?? []) as unknown as StaffActivity[];
+};

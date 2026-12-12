@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   BadgeCheck, Clock, XCircle, Plus, Trash2, Star, Loader2, Info,
-  ShieldCheck, Ban, RefreshCw, Globe,
+  ShieldCheck, Ban, RefreshCw, Globe, UserCheck,
 } from "lucide-react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -371,6 +371,13 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
           </AlertDescription>
         </Alert>
         <Button
+            variant="outline"
+            onClick={() => { setCreateForm((p) => ({ ...p, user_id: '__proprio__' })); setCreateOpen(true); }}
+          >
+            <UserCheck className="h-4 w-4 mr-2" />
+            Criar para mim
+          </Button>
+          <Button
           onClick={() => setCreateOpen(true)}
           className="marca-botao"
         >
@@ -520,7 +527,11 @@ function AdminSenderView({ isSuperAdmin }: { isSuperAdmin: boolean }) {
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Criar remetente e atribuir</DialogTitle>
+            <DialogTitle>
+              {createForm.user_id === '__proprio__'
+                ? 'Criar remetente para uso próprio'
+                : 'Criar remetente e atribuir'}
+            </DialogTitle>
             <DialogDescription>
               O remetente já entra aprovado. Escolha o cliente que vai usá-lo, ou
               deixe em <strong>uso próprio</strong> para ficar só com você.
