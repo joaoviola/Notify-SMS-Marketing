@@ -218,7 +218,7 @@ export async function runSendPipeline(
       ok: false,
       code: 'provider_not_configured',
       error:
-        'Twilio nao configurado. Preencha Account SID e Auth Token em Configuracoes.',
+        'Envio indisponivel no momento. Fale com o suporte.',
     };
   }
 
@@ -501,7 +501,7 @@ export async function deliverPersistedMessage(
   const credentials = credentialRow as TwilioCredentials | null;
 
   if (!credentials?.account_sid || !credentials?.auth_token) {
-    return fail('failed', 'Twilio nao configurado para este utilizador.');
+    return fail('failed', 'Envio indisponivel para esta conta. Fale com o suporte.');
   }
 
   const segments = countSegments(message);
