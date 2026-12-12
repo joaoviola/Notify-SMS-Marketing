@@ -4,7 +4,7 @@
 // permissões daquela função; a lista detalhada existe para quem precisa de
 // um recorte diferente (um comercial que também responde chamados, etc.).
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -24,7 +24,7 @@ import {
 import {
   Users, UserPlus, ShieldCheck, Loader2, Settings2, Crown, Info, UserMinus,
   UserRoundPlus, KeyRound, Smartphone, Mail, History, LogIn, Send,
-  Coins, BadgeCheck, MessageSquare, RefreshCw,
+  Coins, BadgeCheck, MessageSquare, RefreshCw, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -178,11 +178,169 @@ function RastoDaEquipe({ membros }: { membros: StaffMember[] }) {
   );
 }
 
+/**
+ * Ficha de atividade de um membro.
+ *
+ * O rasto geral mostra a linha do tempo de todos misturada, útil para o dia
+ * a dia. Aqui é a conta de uma pessoa só: o que fez, quantas vezes, com que
+ * remetentes, e a lista completa — não os últimos dez.
+ */
+function FichaDoMembro({
+  membro, onFechar,
+}: { membro: StaffMember; onFechar: () => void }) {
+  const [dias, setDias] = useState(90);
+
+  const { data: eventos = [], isLoading } = useQuery({
+    queryKey: ['staff-activity', membro.user_id, dias],
+    queryFn: () => listStaffActivity(membro.user_id, dias),
+  });
+
+  // Conta por tipo de ação, para o resumo de cima
+  const resumo = useMemo(() => {
+    const mapa = new Map<string, number>();
+    eventos.forEach((e) => mapa.set(e.acao, (mapa.get(e.acao) ?? 0) + 1));
+    return [...mapa.entries()].sort((a, b) => b[1] - a[1]);
+  }, [eventos]);
+
+  const remetentesUsados = useMemo(() => {
+    const mapa = new Map<string, number>();
+    eventos
+      .filter((e) => e.remetente && e.remetente !== '—')
+      .forEach((e) => mapa.set(e.remetente!, (mapa.get(e.remetente!) ?? 0) + 1));
+    return [...mapa.entries()].sort((a, b) => b[1] - a[1]);
+  }, [eventos]);
+
+  const ultimaEntrada = eventos.find((e) => e.acao === 'Entrou no sistema');
+
+  const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', {
+    day: '2-digit', month: '2-digit', year: '2-digit',
+    hour: '2-digit', minute: '2-digit',
+  });
+
+  return (
+    <Card className="flex h-[calc(100vh-13rem)] min-h-[30rem] flex-col overflow-hidden">
+      <div className="flex items-start justify-between gap-2 border-b p-4">
+        <div className="min-w-0">
+          <h2 className="truncate font-semibold text-gray-900">
+            {membro.full_name ?? 'Sem nome'}
+          </h2>
+          <p className="text-xs text-gray-500">
+            {membro.user_type === 'super_admin'
+              ? 'Administração'
+              : membro.staff_role ? STAFF_ROLE_LABELS[membro.staff_role] : 'Equipe'}
+            {ultimaEntrada && ` · última entrada ${quando(ultimaEntrada.quando)}`}
+          </p>
+        </div>
+        <Button variant="ghost" size="icon" onClick={onFechar} title="Fechar">
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+
+      <div className="flex-1 space-y-4 overflow-y-auto p-4">
+        <div className="flex gap-1">
+          {[7, 30, 90, 365].map((d) => (
+            <button
+              key={d}
+              type="button"
+              onClick={() => setDias(d)}
+              className={`rounded-full px-2.5 py-1 text-xs transition-colors ${
+                dias === d ? 'marca-botao' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+              }`}
+            >
+              {d === 365 ? '1 ano' : `${d} dias`}
+            </button>
+          ))}
+        </div>
+
+        {isLoading ? (
+          <div className="py-10 text-center">
+            <Loader2 className="mx-auto h-5 w-5 animate-spin text-gray-400" />
+          </div>
+        ) : (
+          <>
+            {/* Quanto de cada coisa */}
+            <div className="grid grid-cols-2 gap-2">
+              {resumo.length === 0 ? (
+                <p className="col-span-2 py-6 text-center text-sm text-gray-500">
+                  Nada registado neste período.
+                </p>
+              ) : resumo.map(([acao, n]) => {
+                const Icone = ICONE_ACAO[acao] ?? History;
+                return (
+                  <div key={acao} className="flex items-center gap-2 rounded-lg border p-2.5">
+                    <Icone className="h-4 w-4 shrink-0 marca-cor" />
+                    <div className="min-w-0">
+                      <p className="text-lg font-semibold leading-none text-gray-900">{n}</p>
+                      <p className="truncate text-[11px] text-gray-500">{acao}</p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            {/* Com que remetentes andou a enviar */}
+            {remetentesUsados.length > 0 && (
+              <div>
+                <Label className="text-xs">Remetentes usados</Label>
+                <div className="mt-1 flex flex-wrap gap-1">
+                  {remetentesUsados.map(([nome, n]) => (
+                    <span
+                      key={nome}
+                      className="rounded border bg-gray-50 px-2 py-0.5 text-[11px] text-gray-700"
+                    >
+                      {nome} <strong>{n}×</strong>
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Tudo, não um resumo */}
+            {eventos.length > 0 && (
+              <div>
+                <Label className="text-xs">
+                  Tudo o que fez ({eventos.length} registo{eventos.length === 1 ? '' : 's'})
+                </Label>
+                <div className="mt-1 space-y-1">
+                  {eventos.map((e, i) => {
+                    const Icone = ICONE_ACAO[e.acao] ?? History;
+                    return (
+                      <div
+                        key={`${e.quando}-${i}`}
+                        className="flex items-start gap-2 rounded border p-2"
+                      >
+                        <Icone className="mt-0.5 h-3 w-3 shrink-0 text-gray-400" />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[11px] font-medium text-gray-800">{e.acao}</p>
+                          {e.detalhe && (
+                            <p className="break-words text-[11px] text-gray-500">{e.detalhe}</p>
+                          )}
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-[10px] text-gray-500">{quando(e.quando)}</p>
+                          {e.remetente && e.remetente !== '—' && (
+                            <p className="text-[10px] text-gray-400">via {e.remetente}</p>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 export function TeamManagement() {
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState<StaffMember | null>(null);
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<StaffMember | null>(null);
+  const [fichaDe, setFichaDe] = useState<StaffMember | null>(null);
 
   // Estado do diálogo, comum a convidar e a editar
   const [targetId, setTargetId] = useState('');
@@ -332,6 +490,8 @@ export function TeamManagement() {
         </AlertDescription>
       </Alert>
 
+      {/* Lista e ficha lado a lado, como nos clientes */}
+      <div className={fichaDe ? 'grid gap-4 items-start xl:grid-cols-[minmax(0,1fr)_32rem]' : ''}>
       <Card>
         <CardHeader className="pb-3">
           <CardTitle className="text-base flex items-center gap-2">
@@ -408,8 +568,20 @@ export function TeamManagement() {
                       )}
                     </div>
 
+                    <div className="flex shrink-0 gap-1">
+                      {isSuper && (
+                        <Button size="sm" variant="outline" onClick={() => setFichaDe(member)}>
+                          <History className="mr-1.5 h-3.5 w-3.5" />
+                          Atividade
+                        </Button>
+                      )}
+                    </div>
                     {!isSuper && (
                       <div className="flex shrink-0 gap-1">
+                        <Button size="sm" variant="outline" onClick={() => setFichaDe(member)}>
+                          <History className="mr-1.5 h-3.5 w-3.5" />
+                          Atividade
+                        </Button>
                         <Button size="sm" variant="outline" onClick={() => abrirEdicao(member)}>
                           <Settings2 className="mr-1.5 h-3.5 w-3.5" />
                           Permissões
@@ -426,6 +598,11 @@ export function TeamManagement() {
           )}
         </CardContent>
       </Card>
+
+        {fichaDe && (
+          <FichaDoMembro membro={fichaDe} onFechar={() => setFichaDe(null)} />
+        )}
+      </div>
 
       <RastoDaEquipe membros={staff} />
 

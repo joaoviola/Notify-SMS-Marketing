@@ -223,6 +223,7 @@ export const PERMISSION_GROUPS: Array<{
     group: 'Operação',
     items: [
       { key: 'senders.view', label: 'Ver remetentes' },
+      { key: 'senders.create', label: 'Criar remetentes' },
       { key: 'senders.review', label: 'Aprovar remetentes' },
       { key: 'keywords.manage', label: 'Gerir palavras bloqueadas' },
       { key: 'messages.view', label: 'Ver mensagens dos clientes' },
@@ -294,7 +295,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<StaffRole, string[]> = {
   ],
   gestor: [
     'tenants.view', 'tenants.create', 'tenants.toggle',
-    'senders.view', 'senders.review', 'plans.view',
+    'senders.view', 'senders.create', 'senders.review', 'plans.view',
     'licenses.view', 'licenses.review', 'credits.grant',
     'support.view', 'support.reply', 'messages.view',
   ],
@@ -303,7 +304,7 @@ export const DEFAULT_ROLE_PERMISSIONS: Record<StaffRole, string[]> = {
     'messages.view', 'senders.view',
   ],
   operacoes: [
-    'tenants.view', 'senders.view', 'senders.review',
+    'tenants.view', 'senders.view', 'senders.create', 'senders.review',
     'keywords.manage', 'messages.view', 'support.view',
   ],
 };

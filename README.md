@@ -50,6 +50,40 @@ npm run dev
 
 O painel sobe em `http://localhost:8080`.
 
+## Instalar no seu servidor
+
+### VPS (recomendado)
+
+Um comando. Confere o servidor, instala Docker e Node se faltarem, sobe o
+Supabase, aplica as migrações, constrói o painel, publica com Nginx, pede
+o certificado HTTPS e agenda o motor das automações.
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/joaoviola/Notify-SMS-Marketing/main/scripts/instalar.sh | sudo bash
+```
+
+Debian ou Ubuntu, 4 GB de RAM e 15 GB livres. Com menos memória ele avisa e
+deixa você decidir — o Supabase local é o que pesa.
+
+### Hospedagem partilhada (cPanel, Hostinger, Plesk)
+
+Lá não há Docker nem processos longos, então o desenho muda: o banco e as
+funções ficam no Supabase na nuvem e a hospedagem serve só o painel, que é
+estático.
+
+```sh
+bash scripts/preparar-partilhada.sh
+```
+
+Pergunta o endereço e a chave do seu projeto Supabase, constrói o painel,
+escreve o `.htaccess` com as rotas da SPA e gera um `.zip` para arrastar
+para o `public_html`.
+
+> Duas coisas a hospedagem partilhada não faz, e o script avisa: publicar as
+> Edge Functions (`npx supabase functions deploy`) e chamar o motor das
+> automações de 5 em 5 minutos. Para o segundo, use o cron do painel da
+> hospedagem ou um serviço externo.
+
 ## Verificação
 
 ```sh
