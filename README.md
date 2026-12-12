@@ -84,6 +84,33 @@ para o `public_html`.
 > automações de 5 em 5 minutos. Para o segundo, use o cron do painel da
 > hospedagem ou um serviço externo.
 
+## As telas
+
+> As imagens entram em `docs/telas/`. Enquanto não estiverem lá, o GitHub
+> mostra o texto alternativo — veja [docs/telas/README.md](docs/telas/README.md)
+> para a lista do que capturar.
+
+| | |
+|---|---|
+| ![Entrada em duas colunas](docs/telas/01-login.png) **Entrada** — a marca de um lado, o acesso do outro | ![Dashboard](docs/telas/02-dashboard.png) **Dashboard** — números reais de envio e entrega |
+| ![Canvas da automação](docs/telas/03-automacao.png) **Automação** — blocos de mensagem, espera e condição no canvas | ![Regra do bloco](docs/telas/04-bloco-regra.png) **Regra por bloco** — quando cada mensagem sai, e uma vez por contato |
+| ![Formulário público](docs/telas/05-formulario.png) **Formulário público** — multietapa, com a marca da loja | ![Contatos](docs/telas/06-contatos.png) **Contatos** — criar grupo e exportar a partir da seleção |
+| ![Suporte](docs/telas/07-suporte.png) **Suporte** — fila e conversa lado a lado | ![Equipe](docs/telas/08-equipe.png) **Equipe** — funções, permissões e o rasto de cada um |
+
+## Licença
+
+[AGPL-3.0](LICENSE).
+
+Em resumo: pode usar, estudar, alterar e redistribuir. Se oferecer este
+sistema como serviço a terceiros — mesmo sem distribuir o código — é
+obrigado a disponibilizar as suas alterações sob a mesma licença.
+
+É a escolha deliberada de quem publica um SaaS: o código fica aberto, e
+quem o transformar num concorrente devolve as melhorias à comunidade em vez
+de as fechar.
+
+Para uso comercial sob outros termos, fale com o autor.
+
 ## Verificação
 
 ```sh
