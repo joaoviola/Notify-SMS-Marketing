@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Clock, Zap, CalendarDays } from "lucide-react";
 
-export type ScheduleMode = 'imediato' | 'horario' | 'dias_do_mes';
+type ScheduleMode = 'imediato' | 'horario' | 'dias_do_mes';
 
 export interface BlockSchedule {
   mode: ScheduleMode;
@@ -65,7 +65,7 @@ const ATALHOS: Array<{ label: string; hint: string; schedule: BlockSchedule }> =
 ];
 
 /** A regra está completa o bastante para valer? Espelha o motor. */
-export const regraValida = (s?: BlockSchedule | null): boolean => {
+const regraValida = (s?: BlockSchedule | null): boolean => {
   if (!s || s.mode === 'imediato') return false;
   if (!s.at || !/^\d{1,2}:\d{2}$/.test(s.at)) return false;
   if (s.mode === 'dias_do_mes') {

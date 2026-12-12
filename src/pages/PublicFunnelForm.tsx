@@ -9,10 +9,10 @@ import { useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   Loader2, CheckCircle2, CalendarX, SearchX, AlertCircle, Clock,
-  Construction, ArrowRight, ArrowLeft, ShieldCheck, Check,
+  Construction, ArrowRight, ArrowLeft, ShieldCheck, Check, Info,
 } from "lucide-react";
 import {
-  getPublicFunnel, submitFunnelForm,
+  getPublicFunnel, submitFunnelForm, checkFunnelContact,
   type FormField, type FormStep, type PublicFunnel,
 } from "@/services/funnelApi";
 import { useTrackingPixels } from "@/hooks/useTrackingPixels";
@@ -44,8 +44,15 @@ export default function PublicFunnelForm() {
   const openedAt = useRef(Date.now());
   const navTimer = useRef<number>();
 
+  // Aviso de já inscrito, calculado enquanto a pessoa digita o telefone
+  const [jaInscrito, setJaInscrito] = useState<null | 'verificando' | 'novo' | 'inscrito'>(null);
+  const checagemTimer = useRef<number>();
+
   // Nao deixa o timer da transicao rodar depois de a pagina sair
-  useEffect(() => () => window.clearTimeout(navTimer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(navTimer.current);
+    window.clearTimeout(checagemTimer.current);
+  }, []);
 
   const { data: funnel, isLoading, isError } = useQuery({
     queryKey: ['public-funnel', slug],
@@ -142,6 +149,29 @@ export default function PublicFunnelForm() {
     }
   };
 
+  /** Chave do campo de telefone deste formulário, se houver. */
+  const chaveTelefone = allFields.find((f) => f.type === 'tel')?.key;
+  const telefoneDigitado = chaveTelefone ? (values[chaveTelefone] ?? '') : '';
+
+  // Pergunta ao servidor meio segundo depois da última tecla. Sem o atraso
+  // seria um pedido por caractere, o que é desperdício e convida a abuso.
+  useEffect(() => {
+    window.clearTimeout(checagemTimer.current);
+
+    const digitos = telefoneDigitado.replace(/\D/g, '');
+    if (!slug || digitos.length < 8) {
+      setJaInscrito(null);
+      return;
+    }
+
+    setJaInscrito('verificando');
+    checagemTimer.current = window.setTimeout(async () => {
+      const r = await checkFunnelContact(slug, telefoneDigitado);
+      if (!r.checked) return setJaInscrito(null);
+      setJaInscrito(r.registered ? 'inscrito' : 'novo');
+    }, 500);
+  }, [telefoneDigitado, slug]);
+
   const renderField = (field: FormField) => {
     const id = `field-${field.key}`;
     const common = {
@@ -176,6 +206,35 @@ export default function PublicFunnelForm() {
             inputMode={field.type === 'tel' ? 'tel' : undefined}
             autoComplete={field.type === 'tel' ? 'tel' : field.type === 'email' ? 'email' : 'on'}
           />
+        )}
+
+        {/* Resposta em tempo real, debaixo do próprio campo */}
+        {field.type === 'tel' && jaInscrito && jaInscrito !== 'verificando' && (
+          <p
+            className="funnel-step flex items-start gap-1.5 text-[13px] leading-snug"
+            style={{ color: jaInscrito === 'inscrito' ? '#b45309' : mutedColor }}
+          >
+            {jaInscrito === 'inscrito' ? (
+              <>
+                <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                <span>
+                  Este número já está inscrito. Não precisa preencher de novo —
+                  vamos falar consigo por aqui.
+                </span>
+              </>
+            ) : (
+              <>
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color: '#16a34a' }} />
+                <span>Número livre para inscrição.</span>
+              </>
+            )}
+          </p>
+        )}
+        {field.type === 'tel' && jaInscrito === 'verificando' && (
+          <p className="flex items-center gap-1.5 text-[13px]" style={{ color: mutedColor }}>
+            <Loader2 className="h-3 w-3 animate-spin" />
+            A verificar…
+          </p>
         )}
       </div>
     );
@@ -409,7 +468,9 @@ export default function PublicFunnelForm() {
           style={{ backgroundColor: accent, color: buttonText, borderRadius: radius }}
         >
           {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
-          {isLastStep ? 'Enviar' : 'Continuar'}
+          {isLastStep
+            ? (jaInscrito === 'inscrito' ? 'Já está inscrito' : 'Enviar')
+            : 'Continuar'}
           {!submitting && !isLastStep && <ArrowRight className="h-4 w-4" />}
         </button>
       </div>

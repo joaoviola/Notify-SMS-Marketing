@@ -811,6 +811,9 @@ isOneToOne: false
               "path": string,"value": string,"value_type": string
             }[]
                            },
+"funnel_contact_exists":
+{ Args: { "p_phone": string,"p_slug": string }; Returns: Json
+                           },
 "get_brand_settings":
 { Args: Record<PropertyKey, never>; Returns: Json
                            },

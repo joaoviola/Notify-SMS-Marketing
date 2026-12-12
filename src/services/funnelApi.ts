@@ -521,3 +521,49 @@ export const recordFunnelSamplePayload = async (
   });
   if (error) throw new Error(error.message);
 };
+
+/**
+ * O número já passou por este funil?
+ *
+ * Devolve só um booleano para um número exato — não lista nem busca por
+ * prefixo. Serve para avisar a pessoa antes de ela preencher o resto.
+ */
+export interface ContatoJaInscrito {
+  checked: boolean;
+  registered?: boolean;
+  already_received?: boolean;
+}
+
+export const checkFunnelContact = async (
+  slug: string,
+  phone: string,
+): Promise<ContatoJaInscrito> => {
+  const { data, error } = await supabase.rpc('funnel_contact_exists', {
+    p_slug: slug,
+    p_phone: phone,
+  });
+
+  // Falha de rede não pode travar o formulário: segue como não verificado
+  if (error) return { checked: false };
+  return (data ?? { checked: false }) as unknown as ContatoJaInscrito;
+};
+
+/** Quantos contatos distintos cada bloco já entregou. É o livro-razão que impede o reenvio. */
+export interface FunnelDeliveryStat {
+  node_id: string;
+  entregues: number;
+  ultimo: string;
+}
+
+export const getFunnelDeliveryStats = async (
+  funnelId: string,
+): Promise<FunnelDeliveryStat[]> => {
+  const { data, error } = await supabase.rpc('get_funnel_delivery_stats', {
+    p_funnel_id: funnelId,
+  });
+  if (error) {
+    console.error('Erro ao buscar entregas do funil:', error);
+    return [];
+  }
+  return (data ?? []) as unknown as FunnelDeliveryStat[];
+};

@@ -34,7 +34,7 @@ import { toast } from "sonner";
 import {
   listFunnels, createFunnel, updateFunnel, deleteFunnel, getFunnel,
   getFunnelStats, listFunnelRuns, listFunnelSubmissions, processFunnels,
-  cancelFunnelRuns, getFunnelFormUrl, getFunnelWebhookUrl,
+  cancelFunnelRuns, getFunnelFormUrl, getFunnelWebhookUrl, getFunnelDeliveryStats,
   type Funnel, type FunnelStatus,
 } from "@/services/funnelApi";
 import { getApprovedSenders } from "@/services/smsApi";
@@ -509,6 +509,8 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
         </TabsContent>
 
         <TabsContent value="activity" className="mt-6 space-y-6">
+          <EntregasPorBloco funnel={funnel} />
+
           <Card className="border-0 shadow-sm">
             <CardHeader>
               <CardTitle className="text-base flex items-center justify-between">
@@ -612,6 +614,63 @@ function FunnelEditor({ funnelId, onBack }: { funnelId: string; onBack: () => vo
 // ---------------------------------------------------------------------------
 // Regras de execução
 // ---------------------------------------------------------------------------
+
+/**
+ * O que cada bloco já entregou.
+ *
+ * Mostra o livro-razão que impede o reenvio: cada número aqui é um contato
+ * distinto que recebeu aquele bloco uma vez. Se o mesmo contato voltar ao
+ * funil, o bloco é saltado e este total não sobe.
+ */
+function EntregasPorBloco({ funnel }: { funnel: Funnel }) {
+  const { data: entregas = [] } = useQuery({
+    queryKey: ['funnel-deliveries', funnel.id],
+    queryFn: () => getFunnelDeliveryStats(funnel.id),
+    refetchInterval: 30000,
+  });
+
+  const nos = (funnel.canvas?.nodes ?? []) as Array<{ id: string; type: string; data?: Record<string, unknown> }>;
+  const mensagens = nos.filter((n) => n.type === 'messageNode');
+  const total = entregas.reduce((soma, e) => soma + e.entregues, 0);
+
+  if (mensagens.length === 0) return null;
+
+  return (
+    <Card className="border-0 shadow-sm">
+      <CardHeader className="pb-3">
+        <CardTitle className="text-base flex items-center gap-2">
+          <ShieldCheck className="h-4 w-4 marca-cor" />
+          Entregas por bloco
+          <span className="ml-auto text-sm font-normal text-gray-500">{total} no total</span>
+        </CardTitle>
+        <CardDescription>
+          Cada contato recebe cada bloco uma única vez.
+          {funnel.allow_resend && ' A repetição está ligada nas Regras deste funil.'}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-1.5">
+        {mensagens.map((no, i) => {
+          const e = entregas.find((x) => x.node_id === no.id);
+          const texto = String(no.data?.message ?? '').trim();
+          return (
+            <div key={no.id} className="flex items-center justify-between gap-3 rounded-lg border p-2.5">
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-gray-700">Mensagem {i + 1}</p>
+                <p className="truncate text-xs text-gray-500">{texto || '(sem texto)'}</p>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-sm font-semibold text-gray-900">{e?.entregues ?? 0}</p>
+                <p className="text-[10px] text-gray-400">
+                  {e?.ultimo ? new Date(e.ultimo).toLocaleDateString('pt-BR') : 'nenhuma'}
+                </p>
+              </div>
+            </div>
+          );
+        })}
+      </CardContent>
+    </Card>
+  );
+}
 
 function FunnelRules({
   funnel, senderNames, onSave, saving, onCancelRuns, cancelling,

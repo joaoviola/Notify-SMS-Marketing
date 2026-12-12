@@ -251,7 +251,25 @@ export async function hashIp(ip: string, salt: string): Promise<string> {
 
 /** Primeiro IP real da cadeia de proxies. */
 export function clientIp(req: Request): string {
-  const forwarded = req.headers.get('x-forwarded-for');
-  if (forwarded) return forwarded.split(',')[0].trim();
-  return req.headers.get('x-real-ip') ?? 'desconhecido';
+  // x-forwarded-for e uma lista que cresce da esquerda para a direita, e a
+  // ponta esquerda e escrita pelo proprio cliente: quem manda
+  // "X-Forwarded-For: 1.2.3.4" ganhava um balde de limite novo a cada
+  // pedido e passava por cima do anti-abuso.
+  //
+  // Os cabecalhos abaixo sao postos pela borda da infraestrutura e o
+  // cliente nao consegue falsifica-los; o x-forwarded-for so entra como
+  // ultimo recurso, e pela DIREITA, que e o salto mais proximo de nos.
+  const confiaveis = ['cf-connecting-ip', 'true-client-ip', 'fly-client-ip', 'x-real-ip'];
+  for (const nome of confiaveis) {
+    const valor = req.headers.get(nome)?.trim();
+    if (valor) return valor;
+  }
+
+  const encadeado = req.headers.get('x-forwarded-for');
+  if (encadeado) {
+    const saltos = encadeado.split(',').map((p) => p.trim()).filter(Boolean);
+    if (saltos.length > 0) return saltos[saltos.length - 1];
+  }
+
+  return 'desconhecido';
 }

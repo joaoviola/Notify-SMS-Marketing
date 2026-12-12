@@ -20,6 +20,7 @@ import { SenderManagement } from "@/components/SenderManagement";
 import { BlockedKeywords } from "@/components/BlockedKeywords";
 import { LgpdRequests } from "@/components/LgpdRequests";
 import { TeamManagement } from "@/components/TeamManagement";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { FunnelManagement } from "@/components/FunnelManagement";
 import { MyPlan } from "@/components/MyPlan";
 import { PlansAdmin } from "@/components/PlansAdmin";
@@ -181,7 +182,11 @@ const Index = () => {
             </div>
           </header>
           <main className="flex-1 min-h-0 overflow-y-auto p-6">
-            {renderActiveSection()}
+            {/* Um erro numa tela fica contido nela, em vez de apagar o painel
+                inteiro e deixar a pagina em branco. */}
+            <ErrorBoundary area={getSectionTitle()} resetKey={activeSection}>
+              {renderActiveSection()}
+            </ErrorBoundary>
           </main>
         </SidebarInset>
       </div>

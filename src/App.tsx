@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import { Auth } from "./components/Auth";
 import { CreateSuperAdmin } from "./components/CreateSuperAdmin";
 import NotFound from "./pages/NotFound";
+import { ErrorBoundary } from "@/components/ErrorBoundary";
 import PublicFunnelForm from "./pages/PublicFunnelForm";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -102,6 +103,7 @@ function AppContent() {
 
 function App() {
   return (
+    <ErrorBoundary area="a aplicação">
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <BrowserRouter>
@@ -127,6 +129,7 @@ function App() {
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
+    </ErrorBoundary>
   );
 }
 

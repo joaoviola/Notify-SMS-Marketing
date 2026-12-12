@@ -20,17 +20,3 @@ export const getSessionUser = async (): Promise<User | null> => {
   }
   return data.session?.user ?? null;
 };
-
-/** Id do usuário da sessão, ou null. */
-export const getSessionUserId = async (): Promise<string | null> =>
-  (await getSessionUser())?.id ?? null;
-
-/**
- * Id do usuário, exigindo sessão. Use quando a operação não faz sentido
- * sem alguém autenticado.
- */
-export const requireSessionUserId = async (): Promise<string> => {
-  const id = await getSessionUserId();
-  if (!id) throw new Error('Sessão expirada. Entre novamente.');
-  return id;
-};
