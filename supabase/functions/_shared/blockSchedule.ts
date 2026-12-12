@@ -24,6 +24,16 @@ export interface BlockSchedule {
   lastDayOfMonth?: boolean;
   /** Dias da semana permitidos, 0 = domingo. Vazio ou ausente: todos. */
   weekdays?: number[];
+  /**
+   * Prazo, em dias, para esta mensagem conseguir sair.
+   *
+   * "Dia 31, só aos domingos" pode levar meses. Sem prazo a pessoa fica
+   * parada no bloco, ocupando a vaga e sem receber nada. Passando daqui,
+   * o bloco é saltado e o fluxo segue para o próximo.
+   *
+   * Ausente ou 0 = sem prazo, espera o que for preciso.
+   */
+  maxWaitDays?: number;
 }
 
 /**
@@ -128,6 +138,23 @@ export function proximoDisparoDoBloco(
   // Regra impossível de satisfazer (ex.: dia 31 só aos domingos de fevereiro).
   // Devolver null deixa o bloco sair em vez de prender a pessoa no funil.
   return null;
+}
+
+/**
+ * A espera até o próximo disparo passou do prazo do bloco?
+ *
+ * Devolve false quando não há prazo definido ou quando o disparo cabe
+ * dentro dele.
+ */
+export function passouDoPrazo(
+  schedule: BlockSchedule | null | undefined,
+  proximo: Date | null,
+  agora: Date,
+): boolean {
+  const prazo = schedule?.maxWaitDays ?? 0;
+  if (!proximo || prazo <= 0) return false;
+  const diasDeEspera = (proximo.getTime() - agora.getTime()) / (24 * 60 * 60 * 1000);
+  return diasDeEspera > prazo;
 }
 
 /** Frase curta que descreve a regra, para mostrar no bloco do canvas. */

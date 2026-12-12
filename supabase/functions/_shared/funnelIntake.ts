@@ -116,6 +116,8 @@ export interface IntakeResult {
   contactId?: string | null;
   submissionId?: string | null;
   automationStarted?: boolean;
+  /** Já tinha recebido todas as mensagens deste funil. */
+  alreadyServed?: boolean;
 }
 
 export interface IntakeParams {
@@ -209,6 +211,25 @@ export async function intakeContact(
   const startNode = canvas.nodes?.find((n) => n.type === 'startNode');
 
   let automationStarted = false;
+
+  // Já recebeu tudo o que este funil tem a dizer? Então não entra de novo.
+  // Sem esta porta, a reentrada criava execução nova só para o motor
+  // percorrer o canvas a saltar bloco a bloco no livro-razão: gasto de
+  // ciclo, dados sujos e nenhum aviso a ninguém.
+  const { data: jaServido } = await admin.rpc('funnel_already_served', {
+    p_funnel_id: funnel.id,
+    p_phone: phone,
+  });
+
+  if (jaServido) {
+    return {
+      ok: true,
+      contactId,
+      submissionId: submission?.id ?? null,
+      automationStarted: false,
+      alreadyServed: true,
+    };
+  }
 
   if (startNode) {
     const { error: runError } = await admin.from('funnel_runs').insert({

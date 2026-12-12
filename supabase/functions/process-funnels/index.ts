@@ -13,7 +13,9 @@ import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supa
 import { corsHeaders, jsonResponse, preflight } from '../_shared/cors.ts';
 import { loadSystemSettings, runSendPipeline, type SystemSettings } from '../_shared/sendPipeline.ts';
 import { renderTemplate } from '../_shared/twilio.ts';
-import { proximoDisparoDoBloco, regraValida, type BlockSchedule } from '../_shared/blockSchedule.ts';
+import {
+  proximoDisparoDoBloco, regraValida, passouDoPrazo, type BlockSchedule,
+} from '../_shared/blockSchedule.ts';
 
 const MAX_RUNS_PER_INVOCATION = 100;
 // Um bloco que falha é tentado novamente; passando disso a execução é encerrada.
@@ -267,6 +269,26 @@ async function advanceRun(
       : nextAllowedTime(funnel, new Date());
 
     if (allowed) {
+      // A espera passou do prazo deste bloco: salta em vez de prender a
+      // pessoa aqui por semanas.
+      if (passouDoPrazo(regra, allowed, new Date())) {
+        await logStep(
+          admin, run, node, 'skipped',
+          `A regra deste bloco só permitiria enviar em ${allowed.toISOString().slice(0, 10)}, `
+          + `além do prazo de ${regra?.maxWaitDays} dia(s). Bloco saltado.`,
+        );
+        const apos = findNextNode(canvas, node.id);
+        if (!apos) {
+          await finishRun(admin, run.id, 'completed');
+          return 'done';
+        }
+        await admin
+          .from('funnel_runs')
+          .update({ current_node_id: apos.id, next_run_at: new Date().toISOString() })
+          .eq('id', run.id);
+        return 'scheduled';
+      }
+
       await admin
         .from('funnel_runs')
         .update({ next_run_at: allowed.toISOString() })

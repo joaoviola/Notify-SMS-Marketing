@@ -18,6 +18,8 @@ export interface BlockSchedule {
   daysOfMonth?: number[];
   lastDayOfMonth?: boolean;
   weekdays?: number[];
+  /** Prazo em dias para a mensagem conseguir sair. 0 ou ausente = sem prazo. */
+  maxWaitDays?: number;
 }
 
 const MODOS: Array<{
@@ -237,6 +239,31 @@ export function BlockScheduleEditor({ value, onChange }: BlockScheduleEditorProp
             </div>
             <p className="mt-1 text-[10px] text-gray-500">
               Todos marcados = sem restrição de dia da semana.
+            </p>
+          </div>
+          {/* ------------------------ Prazo ------------------------ */}
+          <div>
+            <Label htmlFor="regra-prazo" className="text-xs">
+              Desistir depois de
+            </Label>
+            <div className="flex items-center gap-1.5">
+              <Input
+                id="regra-prazo"
+                type="number"
+                min={0}
+                max={365}
+                className="h-8 w-20 text-xs"
+                value={schedule.maxWaitDays ?? 0}
+                onChange={(e) => alterar({ maxWaitDays: Math.max(0, Number(e.target.value)) })}
+              />
+              <span className="text-[11px] text-gray-600">
+                {(schedule.maxWaitDays ?? 0) > 0 ? 'dias de espera' : 'dias (0 = espera o que for preciso)'}
+              </span>
+            </div>
+            <p className="mt-1 text-[10px] leading-snug text-gray-500">
+              Uma regra apertada pode só voltar a bater daqui a semanas. Com
+              prazo, o bloco é saltado e o fluxo segue em vez de prender a
+              pessoa aqui.
             </p>
           </div>
         </>

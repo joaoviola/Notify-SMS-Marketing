@@ -181,10 +181,15 @@ serve(async (req) => {
       return jsonResponse({ success: false, error: result.error }, 500);
     }
 
+    // Quem já recebeu tudo merece uma resposta honesta, não o mesmo
+    // "obrigado" de quem acabou de entrar.
     return jsonResponse({
       success: true,
-      message: funnel.form_success_message ?? 'Inscrição registrada!',
+      message: result.alreadyServed
+        ? 'Você já está inscrito e já recebeu as nossas mensagens. Não precisa fazer nada.'
+        : (funnel.form_success_message ?? 'Inscrição registrada!'),
       automation_started: result.automationStarted,
+      already_served: Boolean(result.alreadyServed),
     }, 200);
   } catch (error) {
     console.error('Erro em funnel-submit:', error);
