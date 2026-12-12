@@ -117,9 +117,16 @@ function nextAllowedTime(funnel: FunnelRow, from: Date): Date | null {
 }
 
 function findNextNode(canvas: Canvas, nodeId: string, handle?: string): CanvasNode | null {
-  const edge = canvas.edges?.find(
-    (e) => e.source === nodeId && (handle ? e.sourceHandle === handle : true),
-  ) ?? canvas.edges?.find((e) => e.source === nodeId);
+  // Com saída indicada (SIM/NÃO), é aquela saída ou nenhuma.
+  //
+  // Havia aqui um recuo para "qualquer aresta deste bloco" quando a saída
+  // pedida não existia. O efeito era grave e silencioso: numa condição com
+  // só o SIM ligado, quem devia sair pelo NÃO seguia pelo SIM e recebia a
+  // mensagem — exatamente quem o filtro existia para poupar. Ramo sem
+  // ligação encerra a execução, que é o que o desenho diz.
+  const edge = handle
+    ? canvas.edges?.find((e) => e.source === nodeId && e.sourceHandle === handle)
+    : canvas.edges?.find((e) => e.source === nodeId);
 
   if (!edge) return null;
   return canvas.nodes?.find((n) => n.id === edge.target) ?? null;
@@ -220,9 +227,13 @@ async function advanceRun(
   }
 
   // --- bloco de condição --------------------------------------------------
-  if (node.type === 'conditionNode') {
+  // "Só novos" é um bloco à parte no quadro, mas segue o mesmo caminho da
+  // condição — o que muda é só o rótulo e o teste já vir escolhido.
+  if (node.type === 'conditionNode' || node.type === 'newContactNode') {
     const field = String(node.data?.field ?? '');
-    const operator = String(node.data?.operator ?? 'exists');
+    const operator = String(
+      node.data?.operator ?? (node.type === 'newContactNode' ? 'is_not_contact' : 'exists'),
+    );
     const expected = String(node.data?.value ?? '').toLowerCase();
     const actual = String(run.context?.[field] ?? '').toLowerCase();
 

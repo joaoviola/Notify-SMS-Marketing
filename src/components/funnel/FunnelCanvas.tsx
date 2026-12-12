@@ -47,7 +47,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import {
   MessageSquare, Timer, GitBranch, Play, Trash2, Save, Loader2, Plus,
-  Maximize2, Minimize2, Eraser, Info, X, Link2Off, Wand2, Clock,
+  Maximize2, Minimize2, Eraser, Info, X, Link2Off, Wand2, Clock, UserPlus,
   MoveHorizontal, MoveVertical, LayoutTemplate, Copy,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -94,7 +94,14 @@ const NODE_META = {
     icon: GitBranch,
     accent: "#9333ea",
     soft: "#f3e8ff",
-    hint: "Divide o caminho conforme um dado",
+    hint: "Divide o caminho conforme um dado do formulário",
+  },
+  newContactNode: {
+    label: "Só novos",
+    icon: UserPlus,
+    accent: "#0d9488",
+    soft: "#ccfbf1",
+    hint: "Quem já está na sua base sai pelo NÃO; só o contato novo segue pelo SIM",
   },
 } as const;
 
@@ -133,6 +140,7 @@ const NODE_DEFAULTS: Record<NodeKind, Record<string, unknown>> = {
   messageNode: { message: "" },
   delayNode: { amount: 1, unit: "hours" },
   conditionNode: { field: "nome", operator: "not_empty", value: "" },
+  newContactNode: { field: "", operator: "is_not_contact", value: "" },
 };
 
 /** Casca visual comum a todos os blocos, com botão de remover no canto. */
@@ -301,11 +309,41 @@ function ConditionNode({ id, data, selected }: NodeProps) {
   );
 }
 
+function NewContactNode({ id, data, selected }: NodeProps) {
+  const inverso = String(data?.operator ?? 'is_not_contact') === 'is_contact';
+  const pos = useHandlePositions();
+  const onDelete = useDeleteNode(id);
+  return (
+    <NodeShell kind="newContactNode" selected={selected} onDelete={onDelete}>
+      <Handle type="target" position={pos.target} style={handleStyle(NODE_META.newContactNode.accent)} />
+      <p className="leading-relaxed">
+        {inverso ? 'já é meu contato?' : 'ainda não é meu contato?'}
+      </p>
+      <p className="mt-1 text-[9px] text-gray-500">
+        {inverso ? 'SIM = já conheço · NÃO = é novo' : 'SIM = é novo · NÃO = já conheço'}
+      </p>
+      <div className="mt-1.5 flex items-center justify-between text-[9px] font-semibold">
+        <span className="text-green-700">SIM</span>
+        <span className="text-red-700">NÃO</span>
+      </div>
+      <Handle
+        type="source" id="yes" position={pos.source}
+        style={{ ...handleStyle('#16a34a'), ...(pos.source === Position.Bottom ? { left: '30%' } : { top: '30%' }) }}
+      />
+      <Handle
+        type="source" id="no" position={pos.source}
+        style={{ ...handleStyle('#dc2626'), ...(pos.source === Position.Bottom ? { left: '70%' } : { top: '70%' }) }}
+      />
+    </NodeShell>
+  );
+}
+
 const nodeTypes = {
   startNode: StartNode,
   messageNode: MessageNode,
   delayNode: DelayNode,
   conditionNode: ConditionNode,
+  newContactNode: NewContactNode,
 };
 
 const defaultEdgeOptions = {
@@ -434,7 +472,7 @@ function FunnelCanvasInner({
 
       const anchorNode = nodes.find((n) => n.id === anchorId);
       // Condição tem duas saídas: o usuário escolhe manualmente qual ligar
-      if (anchorNode?.type === 'conditionNode') return eds;
+      if (anchorNode?.type === 'conditionNode' || anchorNode?.type === 'newContactNode') return eds;
       if (eds.some((e) => e.source === anchorId && !e.sourceHandle)) return eds;
 
       return [...eds, { id: `e-${anchorId}-${id}`, source: anchorId, target: id }];
@@ -857,6 +895,39 @@ function FunnelCanvasInner({
                     value={selectedNode.data?.schedule as BlockSchedule | undefined}
                     onChange={(schedule) => updateSelected({ schedule })}
                   />
+                </>
+              ) : selectedNode.type === 'newContactNode' ? (
+                <>
+                  <div>
+                    <Label className="text-xs">O que este bloco pergunta</Label>
+                    <Select
+                      value={String(selectedNode.data?.operator ?? 'is_not_contact')}
+                      onValueChange={(v) => updateSelected({ operator: v })}
+                    >
+                      <SelectTrigger className="text-xs"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="is_not_contact">Ainda não é meu contato</SelectItem>
+                        <SelectItem value="is_contact">Já é meu contato</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  <p className="rounded border border-teal-200 bg-teal-50 px-2 py-1.5 text-[11px] text-teal-900">
+                    Olha o telemóvel de quem entrou e procura na sua base de
+                    contatos. Não usa campo do formulário.
+                    {String(selectedNode.data?.operator ?? 'is_not_contact') === 'is_contact'
+                      ? ' Quem já é contato segue pelo SIM.'
+                      : ' Quem é novo segue pelo SIM; quem já está na base sai pelo NÃO.'}
+                  </p>
+
+                  <Alert className="py-2">
+                    <Info className="h-3.5 w-3.5" />
+                    <AlertDescription className="text-[11px]">
+                      Para falar só com quem é novo, ligue a bolinha verde (SIM)
+                      à mensagem e deixe a vermelha (NÃO) sem ligação — quem já
+                      é contato termina ali, sem gastar crédito.
+                    </AlertDescription>
+                  </Alert>
                 </>
               ) : selectedNode.type === 'delayNode' ? (
                 <>
